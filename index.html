@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CO.6 // FRÉQUENCES PROFONDES — 可拓展音乐乐理拆解与 DIY 声音拼贴台</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/layout.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <!-- Photographic silver grain filter -->
+  <svg class="film-grain" width="100%" height="100%" aria-hidden="true">
+    <filter id="silver-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.86" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#silver-grain)" />
+  </svg>
+
+  <!-- Painterly Orchid-Lavender Risograph Background Sweeps (CO.6 Poster Homage) -->
+  <svg class="riso-bg-canvas" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M 620 -60 L 1520 -60 L 1520 960 L 140 960 C 260 660 440 340 620 -60 Z" fill="#df94de" opacity="0.52"/>
+    <path d="M -80 420 C 120 340 240 520 420 960 L -80 960 Z" fill="#df94de" opacity="0.38"/>
+    <!-- Organic cream paper cutouts like the poster's brush tears -->
+    <path d="M 1050 960 C 1020 760 1160 640 1320 690 C 1410 718 1480 820 1490 960 Z" fill="#f5f4e6" opacity="0.82"/>
+    <path d="M 740 210 C 790 120 845 70 865 85 C 835 160 790 235 740 210 Z" fill="#f5f4e6" opacity="0.72"/>
+    <path d="M 1020 460 C 1085 370 1150 320 1170 340 C 1125 430 1070 495 1020 460 Z" fill="#f5f4e6" opacity="0.7"/>
+  </svg>
+
+  <!-- Soft Orchid/Cobalt ambient light blooms -->
+  <div class="ambient-bloom ambient-bloom-1" aria-hidden="true"></div>
+  <div class="ambient-bloom ambient-bloom-2" aria-hidden="true"></div>
+
+  <!-- Main Poster Frame -->
+  <div class="poster-shell">
+    <!-- Left Primary Interactive Studio Column -->
+    <div class="studio-column">
+      <!-- Editorial Hero Header (CO.6 Risograph Dotted Leaders + Airbrush Glow) -->
+      <header class="studio-hero">
+        <div class="dot-leader-row">
+          <span>CO.6</span>
+          <span class="dot-leader-line"></span>
+          <span>FRÉQUENCES PROFONDES</span>
+        </div>
+        <div class="dot-leader-row">
+          <span>LAB.12</span>
+          <span class="dot-leader-line"></span>
+          <span>AROSE // SOUND COLLAGE &amp; HARMONY</span>
+        </div>
+
+        <div class="hero-title-row">
+          <div class="hero-headline">
+            <div class="airbrush-stage">
+              <div class="airbrush-blur" aria-hidden="true">CO.6 LAB</div>
+              <h1 class="hero-title">CO.6 LAB</h1>
+            </div>
+            <div class="hero-kicker">SPECIAL GUESTS: FKJ · JAAR · SAKAMOTO · ENO · HVOB · FRED AGAIN..</div>
+            <p class="hero-subtitle">输入你喜欢的歌 · 乐理 X 光拆解 · 12 位先锋音乐人跨流派 DIY 声音拼贴台</p>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn btn-cobalt btn-pill" id="heroImportBtn">+ 输入/拆解我的歌</button>
+            <button class="btn btn-pill" id="surpriseMashupBtn">🎲 随机基因盲盒</button>
+            <button class="btn btn-pill" id="saveSnapshotBtn">◈ 保存拼贴</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Global Sticky Transport & FX Bar -->
+      <div class="transport-dock">
+        <div class="transport-controls">
+          <button class="btn btn-play" id="playBtn">▶ 启动拼贴播放</button>
+          <button class="btn btn-sm btn-pill" id="sidechainBtn" title="舞池四四拍抽吸感">PUMP: ON</button>
+          <button class="btn btn-sm btn-pill" id="vinylBtn" title="黑胶温暖底噪">VINYL: OFF</button>
+        </div>
+
+        <div class="transport-sliders">
+          <div class="slider-field">
+            <label><span>BPM 速度</span><strong id="bpmVal">120</strong></label>
+            <input type="range" id="bpmSlider" min="72" max="156" value="120" />
+          </div>
+          <div class="slider-field">
+            <label><span>DJ 滤波</span><strong id="filterVal">3400 Hz</strong></label>
+            <input type="range" id="filterSlider" min="260" max="9000" value="3400" />
+          </div>
+          <div class="slider-field">
+            <label><span>空间回声</span><strong id="delayVal">22%</strong></label>
+            <input type="range" id="delaySlider" min="0" max="65" value="22" />
+          </div>
+          <div class="slider-field">
+            <label><span>摇摆 SWING</span><strong id="swingVal">8%</strong></label>
+            <input type="range" id="swingSlider" min="0" max="50" value="8" />
+          </div>
+        </div>
+
+        <div class="transport-right">
+          <button class="btn btn-sm btn-danger btn-pill" id="recordBtn">● 录制导出</button>
+        </div>
+      </div>
+
+      <!-- Workspace Tab Views -->
+      <main class="workspace-views">
+        <!-- ================================================================
+             VIEW 01: DIY COLLAGE STUDIO (Main Workbench)
+             ================================================================ -->
+        <section class="view-section active" id="view-studio">
+          <!-- Song Catalog Selector -->
+          <div class="catalog-toolbar">
+            <span class="tag-label">01 // 灵感母带曲库（支持跨流派切换与自主拓展）</span>
+            <div class="genre-pills" id="genrePills"></div>
+          </div>
+          <div class="song-grid" id="songGrid"></div>
+
+          <div class="grid-2">
+            <!-- Left: Editable Progression + 4-Stem Collage + 16-Step Drum Matrix -->
+            <div>
+              <div class="panel-card frosted">
+                <div class="tape-strip"></div>
+                <div class="section-header">
+                  <span class="tag-label cobalt">02 // 四小节和弦切片步进器（点击试听 · 可自由改写和弦）</span>
+                  <span style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted);">SPACE 键播放/暂停</span>
+                </div>
+                <div class="progression-grid" id="progressionRow"></div>
+              </div>
+
+              <div class="panel-card">
+                <div class="section-header">
+                  <span class="tag-label">03 // 四轨独立声部 DIY 拼贴台（跨曲目混搭音色）</span>
+                  <span style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted);">S = 独奏 SOLO · ON/MUTE</span>
+                </div>
+                <div class="stems-grid" id="stemsGrid"></div>
+
+                <div style="margin-top:16px;">
+                  <div class="section-header" style="margin-bottom:6px;">
+                    <span class="tag-label outline">16-STEP GROOVE MATRIX // 点击格子手绘你的鼓点律动</span>
+                  </div>
+                  <div class="drum-matrix" id="drumMatrix"></div>
+                </div>
+              </div>
+
+              <div class="panel-card frosted">
+                <div class="section-header" style="margin-bottom:4px;">
+                  <span class="tag-label outline">MY REMIX TAPES // 已保存的 DIY 拼贴快照</span>
+                </div>
+                <div class="snapshot-list" id="snapshotList"></div>
+              </div>
+            </div>
+
+            <!-- Right: Polarise Visualizer XY Pad + Theory Breakdown + Interactive COF -->
+            <div>
+              <!-- Polarise Light XY Kaoss Pad -->
+              <div class="visualizer-card" id="visualizerCard" title="按住鼠标拖动控制 DJ 滤波与空间回声">
+                <canvas class="visualizer-canvas" id="polarCanvas"></canvas>
+                <div class="xy-cursor" id="xyCursor" style="left:68%; top:65%; opacity:0.85;"></div>
+                <div class="visualizer-hud">
+                  <div class="visualizer-hud-top">
+                    <span>POLARISE LIGHT // XY KAOSS FX PAD</span>
+                    <span>DRAG TO SWEEP FILTER &amp; SPACE</span>
+                  </div>
+                  <div class="visualizer-hud-bottom">
+                    <span id="xyReadout">CUTOFF 3400Hz // Q 1.5 // SPACE 22%</span>
+                    <span>64-BIN POLAR FFT</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Theory Analysis Card -->
+              <div class="panel-card">
+                <span class="tag-label" style="margin-bottom:10px;">04 // 乐理基因解剖</span>
+                <div class="theory-summary js-theory-analysis"></div>
+              </div>
+
+              <!-- Interactive Transposing Circle of Fifths -->
+              <div class="panel-card frosted">
+                <div class="section-header">
+                  <span class="tag-label cobalt">05 // 互动五度圈（点击任意调名实时移调！）</span>
+                </div>
+                <div class="cof-layout">
+                  <svg class="cof-svg js-cof-svg" width="210" height="210" viewBox="0 0 220 220"></svg>
+                  <div style="flex:1; min-width:150px; font-size:12px; line-height:1.65; color:var(--ink-secondary);">
+                    <p><b>• 星座连线：</b>虚线几何多边形实时连接当前 4 个和弦根音在五度圈上的空间位置。</p>
+                    <p style="margin-top:6px;"><b>• 一键移调：</b>直接点击圆盘上的任意大小调，整首歌和弦、贝斯与钢琴高亮会立即无损转调！</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 02: DEEP THEORY X-RAY & CHORD ALCHEMY LAB
+             ================================================================ -->
+        <section class="view-section" id="view-theory">
+          <div class="grid-equal">
+            <div class="panel-card frosted">
+              <div class="tape-strip"></div>
+              <div class="section-header">
+                <span class="tag-label cobalt">CHORD X-RAY // 和弦内部音程剖析与一键炼金术</span>
+              </div>
+              <p style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:10px;">
+                在工作台或下方选择任意小节，透视它的组成音程关系，并点击炼金按钮立刻听到「三和弦 → 爵士七和弦 → City Pop 九和弦」的色彩魔法。
+              </p>
+              <div class="xray-box" id="chordXRayBox"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="section-header">
+                <span class="tag-label">MODE MOOD LENS // 调式情绪滤镜</span>
+              </div>
+              <p style="font-size:12.5px; color:var(--ink-secondary);">
+                点击切换不同教会调式，立即听见音阶琶音的变化，并观察底部钢琴高亮音阶如何重塑整首歌的情绪底色：
+              </p>
+              <div class="mode-grid" id="modeLensGrid"></div>
+            </div>
+          </div>
+
+          <div class="grid-equal">
+            <div class="panel-card">
+              <span class="tag-label" style="margin-bottom:10px;">当前曲目完整乐理解析</span>
+              <div class="theory-summary js-theory-analysis"></div>
+            </div>
+            <div class="panel-card frosted">
+              <div class="section-header">
+                <span class="tag-label cobalt">五度圈实时移调控制台</span>
+              </div>
+              <div class="cof-layout">
+                <svg class="cof-svg js-cof-svg" width="220" height="220" viewBox="0 0 220 220"></svg>
+                <div style="flex:1; font-size:12.5px; line-height:1.7; color:var(--ink-secondary);">
+                  <p><b>五度圈怎么用？</b></p>
+                  <p>• 顺时针走一格 = 升五度（如 C → G），增加一个升号，色彩更明亮锐利。</p>
+                  <p>• 逆时针走一格 = 降五度/升四度（如 C → F），增加一个降号，色彩更温暖柔和。</p>
+                  <p>• 外圈与内圈同格互为<b>关系大小调</b>（共享完全相同的音阶音符）。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 03: SONG INGEST, CHORD PARSER & REAL MP3 DSP ANALYZER
+             ================================================================ -->
+        <section class="view-section" id="view-ingest">
+          <div class="grid-equal">
+            <!-- Left: Manual / Smart Chord Input -->
+            <div class="panel-card frosted">
+              <div class="tape-strip"></div>
+              <div class="section-header">
+                <span class="tag-label cobalt">INPUT YOUR FAVORITE SONG // 输入我喜欢的歌并自动拆解</span>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-field">
+                  <label>歌曲名称 SONG TITLE</label>
+                  <input class="field-input" id="ingestTitle" placeholder="例如：Midnight Pretenders / 晴天 / Delilah" />
+                </div>
+                <div class="form-field">
+                  <label>音乐人 ARTIST</label>
+                  <input class="field-input" id="ingestArtist" placeholder="例如：Tomoko Aran / Fred again.." />
+                </div>
+                <div class="form-field">
+                  <label>风格标签 GENRE</label>
+                  <select class="field-select" id="ingestGenre">
+                    <option value="JAZZ/NEO-SOUL">JAZZ / NEO-SOUL (FKJ / 顾忠山)</option>
+                    <option value="ELECTRONIC">ELECTRONIC (Nicolas Jaar / HVOB / YMO)</option>
+                    <option value="DISCO/HOUSE">DISCO / HOUSE (PDM / Fred again..)</option>
+                    <option value="AMBIENT/OST">AMBIENT / OST (坂本龙一 / Brian Eno)</option>
+                    <option value="INDIE/POP">INDIE / POP (Glass Animals / 陈奕迅)</option>
+                    <option value="LATIN/URBANO">LATIN / URBANO (Bad Bunny)</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>速度 BPM（或连续点击右侧测速）</label>
+                  <div style="display:flex; gap:6px;">
+                    <input class="field-input" id="ingestBpm" type="number" min="60" max="180" value="122" style="width:92px;" />
+                    <button class="btn btn-sm" id="tapTempoBtn" type="button" style="flex:1;">TAP TEMPO 拍打测速</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-field" style="margin-bottom:10px;">
+                <label>输入 4 小节和弦进行（支持任意爵士/流行和弦符号，空格或横杠分隔）</label>
+                <input class="field-input" id="ingestChords" value="Fmaj7 - G7 - Em7 - Am9" placeholder="例如：Dm7 G9 Cmaj7 A7sus4 或 Ebmaj9 D7#9 Gm9 C13" />
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+                <span style="font-family:var(--font-mono); font-size:10px; color:var(--ink-muted); align-self:center;">快捷模板：</span>
+                <button class="btn btn-sm btn-ghost" type="button" data-quick-prog="Fmaj7 - G7 - Em7 - Am9" data-quick-bpm="112">日系 4536</button>
+                <button class="btn btn-sm btn-ghost" type="button" data-quick-prog="Cmaj7 - Am7 - Fmaj7 - G7sus4" data-quick-bpm="118">流行 1645</button>
+                <button class="btn btn-sm btn-ghost" type="button" data-quick-prog="Dm7 - G9 - Cmaj7 - A7sus4" data-quick-bpm="120">Disco Dorian</button>
+                <button class="btn btn-sm btn-ghost" type="button" data-quick-prog="Ebmaj9 - D7#9 - Gm9 - C13" data-quick-bpm="92">Neo-Soul</button>
+              </div>
+
+              <div id="ingestLivePreview" style="border:1px solid var(--border-glass); border-radius:var(--radius-md); background:rgba(255,255,255,0.58); padding:13px; margin-bottom:14px;"></div>
+
+              <button class="btn btn-cobalt" id="ingestSubmitBtn" style="width:100%; padding:11px;">✦ 立即拆解乐理并送入 DIY 拼贴台</button>
+            </div>
+
+            <!-- Right: Real Local Audio File DSP Analyzer + Extensible JSON Packs -->
+            <div>
+              <div class="panel-card">
+                <div class="section-header">
+                  <span class="tag-label">LOCAL AUDIO DSP SCANNER // 拖入本地歌曲音频分析</span>
+                </div>
+                <p style="font-size:12px; color:var(--ink-secondary); margin-bottom:12px; line-height:1.55;">
+                  把你电脑里的 <b>.mp3 / .wav / .m4a</b> 歌曲直接拖进来！浏览器内纯本地 DSP 引擎将通过节拍能量自相关估算 <b>BPM</b>，并通过 12 音高轮廓（Chromagram）检测 <b>调性</b>，自动生成匹配和弦草稿。
+                </p>
+                <div class="dropzone" id="audioDropzone">
+                  <div style="font-size:22px; color:var(--cobalt); margin-bottom:6px;">◈</div>
+                  <div style="font-weight:700; font-size:13px;">点击选择或拖拽音频文件到此处</div>
+                  <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted); margin-top:4px;">MP3 / WAV / M4A · 100% 本地离线运算，不上传隐私文件</div>
+                  <input type="file" id="audioFileInput" accept="audio/*" hidden />
+                </div>
+                <div id="dspAnalysisResult" style="margin-top:12px;"></div>
+              </div>
+
+              <div class="panel-card frosted">
+                <div class="section-header">
+                  <span class="tag-label outline">EXTENSIBLE ARCHIVE // 可拓展曲库 JSON 拓展包</span>
+                </div>
+                <p style="font-size:12px; color:var(--ink-secondary); margin-bottom:12px; line-height:1.6;">
+                  你录入的歌曲与 DIY 拼贴快照都会自动保存在浏览器本地；你也可以随时导出成 <code>.json</code> 曲库包分享给朋友，或者直接编辑项目中的 <code>data/songs.js</code> 永久扩展。
+                </p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button class="btn btn-sm" id="exportJsonBtn">↓ 导出曲库 JSON 拓展包</button>
+                  <button class="btn btn-sm" id="importJsonBtn">↑ 导入 JSON 拓展包</button>
+                  <input type="file" id="importJsonFile" accept=".json,application/json" hidden />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 04: FUN THEORY ARCADE & VIBE RECIPES
+             ================================================================ -->
+        <section class="view-section" id="view-arcade">
+          <div class="panel-card" style="padding:0; border:none; box-shadow:none; background:transparent;">
+            <div class="section-header">
+              <span class="tag-label cobalt">01 // EAR GYM — 六眼盲听练耳挑战（练就音乐人耳朵）</span>
+            </div>
+            <div class="arcade-stage" id="arcadeStage"></div>
+          </div>
+
+          <div style="margin-top:20px;">
+            <div class="section-header">
+              <span class="tag-label">02 // 情绪和弦炼金配方库（点击任意配方立刻注入拼贴台试听）</span>
+            </div>
+            <div class="recipe-grid" id="recipeGrid"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Persistent Bottom Two-Octave Luminous Piano -->
+      <section class="piano-dock">
+        <div class="piano-header">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="tag-label">LIVE KEYBOARD // 两八度实时和弦映射键盘</span>
+            <span style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted);">
+              薰衣草粉 = 当前调式音阶内音 · 钴蓝色 = 实时发声音符（支持键盘 A-L 演奏）
+            </span>
+          </div>
+          <div class="piano-controls">
+            <button class="btn btn-sm btn-pill" id="previewScaleBtn">♪ 试听当前调式音阶</button>
+            <button class="btn btn-sm btn-pill" id="scaleLockBtn">✦ 防跑调即兴: OFF</button>
+          </div>
+        </div>
+        <div class="piano-keys" id="pianoKeys"></div>
+      </section>
+    </div>
+
+    <!-- Right Editorial White Poster Margin Strip (Homage to reference poster) -->
+    <aside class="editorial-rail">
+      <div>
+        <div class="rail-top-typo">
+          <div class="rail-spaced"><span>CO.6</span><span>AROSE</span></div>
+          <div class="rail-spaced"><span>FRÉQUENCES</span><span></span></div>
+          <div class="rail-spaced" style="margin-top:8px;"><span>Bar</span><span>La Cuisine</span></div>
+          <div class="rail-spaced"><span>22.00</span><span>H</span></div>
+        </div>
+
+        <nav class="rail-nav" aria-label="主功能导航">
+          <button class="rail-nav-btn active" data-tab="studio">
+            <span>01 拼贴工作台</span><span class="nav-dot"></span>
+          </button>
+          <button class="rail-nav-btn" data-tab="theory">
+            <span>02 乐理 X-RAY</span><span class="nav-dot"></span>
+          </button>
+          <button class="rail-nav-btn" data-tab="ingest">
+            <span>03 输入拆解</span><span class="nav-dot"></span>
+          </button>
+          <button class="rail-nav-btn" data-tab="arcade">
+            <span>04 趣味游乐场</span><span class="nav-dot"></span>
+          </button>
+        </nav>
+
+        <div class="rail-manifesto">
+          <div class="justified-line"><span>RISOGRAPH</span><span>2-INK</span></div>
+          <div class="justified-line"><span>ORCHID</span><span>&amp;</span></div>
+          <div class="justified-line"><span>COBALT</span><span>SOUND</span></div>
+          <div class="justified-line"><span>DIY</span><span>ARCHIVE</span></div>
+        </div>
+
+        <!-- Translucent Cream-Lavender Audio Telemetry Card -->
+        <div class="spec-sticker">
+          <div class="spec-sticker-title">
+            <span>CO.6 DECK</span>
+            <span>RISO</span>
+          </div>
+          <div class="spec-row"><span>KEY:</span><span id="specKey">C IONIAN</span></div>
+          <div class="spec-row"><span>TEMPO:</span><span id="specBpm">96 BPM</span></div>
+          <div class="spec-row"><span>LOOP:</span><span id="specProg" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:95px;">Fmaj9-Em7-Dm9</span></div>
+          <div class="spec-badges">
+            <span class="spec-badge-box">44.1k</span>
+            <span class="spec-badge-box">DSP</span>
+            <span>STEREO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-mark-wrap">
+        <div class="rail-max-output">
+          <span>SPECIAL</span>
+          <span>SESSION</span>
+        </div>
+        <!-- Soft Risograph Vinyl / Turntable Emblem -->
+        <svg width="142" height="94" viewBox="0 0 142 94" aria-hidden="true">
+          <circle cx="71" cy="48" r="40" fill="rgba(223,148,222,0.34)" stroke="#1732e8" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <circle cx="71" cy="48" r="24" fill="rgba(250,249,239,0.85)" stroke="#1732e8" stroke-width="1.4"/>
+          <circle cx="71" cy="48" r="7" fill="#1732e8"/>
+          <path d="M 110 18 L 92 52" stroke="#1732e8" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="110" cy="18" r="4.5" fill="#df94de" stroke="#1732e8" stroke-width="1.4"/>
+        </svg>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Editorial Poster Footer (CO.6 Dotted Leader Lines) -->
+  <footer class="poster-footer">
+    <div class="dot-leader-row">
+      <span>CO.6</span>
+      <span class="dot-leader-line"></span>
+      <span>FRÉQUENCES PROFONDES</span>
+    </div>
+    <div class="dot-leader-row" style="margin-bottom:0;">
+      <span>CO.6</span>
+      <span class="dot-leader-line"></span>
+      <span>AROSE · DIY MUSIC LAB</span>
+    </div>
+  </footer>
+
+  <!-- Inline Chord Edit Modal -->
+  <div class="modal-backdrop" id="chordEditModal">
+    <div class="modal-box">
+      <div class="section-header">
+        <span class="tag-label cobalt">EDIT CHORD // <span id="chordEditBarLabel">BAR 01</span></span>
+      </div>
+      <p style="font-size:12px; color:var(--ink-secondary); margin-bottom:10px;">
+        输入任意标准和弦符号，如 <code>Dm7</code>, <code>F#m7</code>, <code>Cmaj9</code>, <code>G13</code>, <code>A7sus4</code>, <code>D7#9</code>, <code>G/B</code>：
+      </p>
+      <input class="field-input" id="chordEditInput" style="font-size:16px; font-weight:700; margin-bottom:14px;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-sm" id="chordEditCancel" type="button">取消</button>
+        <button class="btn btn-sm btn-cobalt" id="chordEditSave" type="button">保存并更新音色</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toastEl"></div>
+
+  <!-- Modular Script Loading (Works on BOTH file:// and http://localhost!) -->
+  <script src="js/core/theory.js"></script>
+  <script src="data/recipes.js"></script>
+  <script src="data/songs.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/core/audio-engine.js"></script>
+  <script src="js/modules/visualizer.js"></script>
+  <script src="js/modules/circle-of-fifths.js"></script>
+  <script src="js/modules/piano.js"></script>
+  <script src="js/modules/sequencer-ui.js"></script>
+  <script src="js/modules/song-ingest.js"></script>
+  <script src="js/modules/ear-gym.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

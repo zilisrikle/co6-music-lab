@@ -1,0 +1,67 @@
+/* ==========================================================================
+   CO.6 // FRÉQUENCES PROFONDES — Risograph Cream, Orchid Lavender & Cobalt
+   Soft frosted translucent glass + organic rounded corners (zero harsh black)
+   ========================================================================== */
+
+:root {
+  /* Risograph Paper & Orchid Lavender Surfaces */
+  --paper: #f5f4e6;
+  --paper-bright: #faf9ef;
+  --lavender: #df94de;
+  --lavender-light: #ebb3ea;
+  --lavender-deep: #cc79cb;
+  --lavender-soft: rgba(223, 148, 222, 0.24);
+
+  /* Frosted Translucent Cream-Glass Layers */
+  --bg-page: #f5f4e6;
+  --bg-canvas: rgba(248, 247, 236, 0.62);
+  --bg-glass-strong: rgba(250, 249, 239, 0.76);
+  --bg-glass-soft: rgba(250, 249, 239, 0.54);
+  --bg-glass-subtle: rgba(245, 244, 230, 0.42);
+  --bg-silver-100: rgba(235, 195, 235, 0.28);
+  --bg-silver-200: rgba(223, 148, 222, 0.34);
+  --bg-silver-300: rgba(196, 134, 206, 0.42);
+  --bg-silver-400: rgba(23, 50, 232, 0.34);
+
+  /* Electric French Klein / Ultramarine Cobalt Ink (replaces black!) */
+  --ink-primary: #1732e8;
+  --ink-secondary: #2e43b8;
+  --ink-muted: #5f6db8;
+  --border-glass: rgba(255, 254, 248, 0.85);
+  --border-hairline: rgba(23, 50, 232, 0.18);
+  --border-strong: rgba(23, 50, 232, 0.28);
+
+  /* Cobalt & Orchid Accent Glows */
+  --cobalt: #1732e8;
+  --cobalt-deep: #0e22b8;
+  --cobalt-bright: #3753ff;
+  --cobalt-soft: rgba(23, 50, 232, 0.1);
+  --cobalt-glow: rgba(23, 50, 232, 0.44);
+  --cyan-polar: #f1bdf0;
+  --cyan-soft: rgba(223, 148, 222, 0.26);
+
+  /* Status Accents */
+  --ok-accent: #1732e8;
+  --warn-accent: #d92678;
+
+  /* Typography */
+  --font-display: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+  --font-mono: "SF Mono", "Courier New", Menlo, monospace;
+
+  /* Organic Rounded Radii */
+  --radius-xl: 28px;
+  --radius-lg: 20px;
+  --radius-md: 15px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+
+  /* Frosted Blurs & Warm Riso Glow Shadows */
+  --blur-shell: blur(22px) saturate(135%);
+  --blur-card: blur(16px) saturate(130%);
+  --shadow-poster: 0 28px 80px rgba(23, 50, 232, 0.1), 0 6px 20px rgba(180, 90, 180, 0.1), inset 0 1px 0 rgba(255, 255, 250, 0.92);
+  --shadow-card: 0 10px 28px rgba(23, 50, 232, 0.06), inset 0 1px 0 rgba(255, 255, 248, 0.88);
+  --shadow-cobalt: 0 10px 28px rgba(23, 50, 232, 0.3), 0 0 18px rgba(223, 148, 222, 0.4);
+
+  /* Smooth Transitions */
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+}

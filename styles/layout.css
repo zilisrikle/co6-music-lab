@@ -1,0 +1,531 @@
+/* ==========================================================================
+   CO.6 // FRÉQUENCES PROFONDES — Risograph Translucent Glass Poster Layout
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding: 24px;
+  position: relative;
+}
+
+/* Tactile Risograph paper grain overlay */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+}
+
+/* Painterly Orchid-Lavender Risograph Background Sweeps (homage to CO.6 poster) */
+.riso-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.ambient-bloom {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(84px);
+  z-index: 0;
+  transition: transform 0.9s var(--ease-snappy), opacity 0.6s ease;
+}
+
+.ambient-bloom-1 {
+  width: 560px;
+  height: 560px;
+  top: -80px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(223, 148, 222, 0.52) 0%, rgba(23, 50, 232, 0.14) 55%, transparent 74%);
+}
+
+.ambient-bloom-2 {
+  width: 520px;
+  height: 520px;
+  bottom: -120px;
+  left: 6%;
+  background: radial-gradient(circle, rgba(223, 148, 222, 0.45) 0%, rgba(23, 50, 232, 0.1) 54%, transparent 76%);
+}
+
+body.is-playing .ambient-bloom-1 {
+  animation: risoPulse 5s ease-in-out infinite alternate;
+}
+
+body.is-playing .ambient-bloom-2 {
+  animation: risoPulse 6.2s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes risoPulse {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.12) translate(14px, 10px); }
+}
+
+/* Main Frosted Cream-Glass Poster Shell */
+.poster-shell {
+  position: relative;
+  z-index: 2;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: var(--bg-canvas);
+  backdrop-filter: var(--blur-shell);
+  -webkit-backdrop-filter: var(--blur-shell);
+  border: 1.5px solid var(--border-glass);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-poster);
+  display: grid;
+  grid-template-columns: 1fr 208px;
+  min-height: calc(100vh - 88px);
+  overflow: hidden;
+}
+
+/* Left Main Studio Area */
+.studio-column {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border-hairline);
+  min-width: 0;
+  background: linear-gradient(160deg, rgba(250, 249, 239, 0.44) 0%, rgba(245, 244, 230, 0.52) 55%, rgba(235, 195, 235, 0.22) 100%);
+}
+
+/* Right Translucent Editorial Glass Rail */
+.editorial-rail {
+  background: rgba(250, 249, 239, 0.64);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px 18px 18px 18px;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+.rail-top-typo {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.55;
+  color: var(--cobalt);
+  font-family: var(--font-mono);
+}
+
+.rail-spaced {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.rail-manifesto {
+  margin: 18px 0;
+  font-size: 11px;
+  line-height: 1.85;
+  letter-spacing: 0.06em;
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.rail-manifesto .justified-line {
+  display: flex;
+  justify-content: space-between;
+}
+
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.rail-nav-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background: rgba(250, 249, 239, 0.65);
+  color: var(--cobalt);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 3px 12px rgba(23, 50, 232, 0.05);
+  transition: all 0.22s var(--ease-snappy);
+}
+
+.rail-nav-btn:hover {
+  background: rgba(235, 179, 234, 0.38);
+  border-color: rgba(23, 50, 232, 0.32);
+  transform: translateX(-2px);
+}
+
+.rail-nav-btn.active {
+  background: linear-gradient(135deg, #1732e8 0%, #3753ff 100%);
+  color: var(--paper-bright);
+  border-color: rgba(255, 254, 248, 0.5);
+  box-shadow: var(--shadow-cobalt);
+}
+
+.rail-nav-btn.active .nav-dot {
+  background: var(--lavender-light);
+  box-shadow: 0 0 10px var(--lavender-light);
+}
+
+.nav-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lavender-deep);
+}
+
+/* Translucent Cream-Lavender Telemetry Card */
+.spec-sticker {
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, rgba(250, 249, 239, 0.8) 0%, rgba(235, 179, 234, 0.3) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 12px 13px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  box-shadow: var(--shadow-card);
+  margin: 14px 0;
+}
+
+.spec-sticker-title {
+  font-weight: 800;
+  color: var(--cobalt);
+  letter-spacing: 0.08em;
+  border-bottom: 1px dotted var(--border-strong);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.spec-badges {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dotted var(--border-strong);
+  font-weight: 700;
+  font-size: 9px;
+  color: var(--cobalt);
+}
+
+.spec-badge-box {
+  border: 1px solid rgba(23, 50, 232, 0.32);
+  border-radius: 6px;
+  padding: 0 5px;
+  background: rgba(250, 249, 239, 0.72);
+}
+
+/* Soft Poster Graphic Mark at bottom of right rail */
+.rail-mark-wrap {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.rail-max-output {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Top Hero Banner with Dotted Leader Lines & Airbrush CO.6 Glow */
+.studio-hero {
+  position: relative;
+  padding: 20px 28px 22px;
+  border-bottom: 1px solid var(--border-hairline);
+  background:
+    radial-gradient(ellipse 52% 130% at 50% 52%, rgba(223, 148, 222, 0.34) 0%, rgba(23, 50, 232, 0.08) 54%, transparent 78%),
+    linear-gradient(125deg, rgba(250, 249, 239, 0.72) 0%, rgba(235, 179, 234, 0.24) 100%);
+  overflow: hidden;
+}
+
+.dot-leader-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cobalt);
+  margin-bottom: 5px;
+}
+
+.dot-leader-line {
+  flex: 1;
+  border-bottom: 1.5px dotted rgba(23, 50, 232, 0.55);
+  height: 0.5em;
+}
+
+.hero-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+/* Iconic Blurred Airbrush Cobalt CO.6 Title */
+.airbrush-stage {
+  position: relative;
+  display: inline-block;
+}
+
+.airbrush-blur {
+  position: absolute;
+  inset: 0;
+  font-size: clamp(38px, 5vw, 62px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 0.96;
+  color: var(--cobalt);
+  filter: blur(9px);
+  opacity: 0.72;
+  transform: scale(1.03);
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-title {
+  position: relative;
+  font-size: clamp(38px, 5vw, 62px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 0.96;
+  color: var(--cobalt);
+  filter: blur(0.45px);
+}
+
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+  font-weight: 700;
+  margin-top: 8px;
+  opacity: 0.78;
+}
+
+.hero-subtitle {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  letter-spacing: 0.02em;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Global Translucent Transport Dock */
+.transport-dock {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 28px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: rgba(248, 246, 236, 0.74);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.transport-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.transport-sliders {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(110px, 1fr));
+  gap: 14px;
+  align-items: center;
+}
+
+.transport-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Main Tab Views Container */
+.workspace-views {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.view-section {
+  display: none;
+  padding: 24px 28px;
+  animation: fadeInView 0.28s var(--ease-snappy);
+}
+
+.view-section.active {
+  display: block;
+}
+
+@keyframes fadeInView {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Multi-column Studio Grids */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.grid-equal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Persistent Bottom Frosted Piano Drawer */
+.piano-dock {
+  border-top: 1px solid var(--border-hairline);
+  padding: 18px 28px 22px;
+  background: rgba(250, 249, 239, 0.68);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Poster Bottom Footer (Dotted Leader Line Tribute to CO.6 Poster) */
+.poster-footer {
+  max-width: 1400px;
+  margin: 16px auto 0;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cobalt);
+  position: relative;
+  z-index: 2;
+}
+
+/* Mobile & Tablet Responsive */
+@media (max-width: 1120px) {
+  .poster-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-column {
+    border-right: none;
+  }
+
+  .editorial-rail {
+    border-top: 1px solid var(--border-hairline);
+    padding: 18px 20px;
+  }
+
+  .rail-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .rail-nav-btn {
+    width: auto;
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .rail-mark-wrap,
+  .rail-manifesto {
+    display: none;
+  }
+
+  .grid-2,
+  .grid-equal {
+    grid-template-columns: 1fr;
+  }
+
+  .transport-dock {
+    position: static;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .transport-sliders {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 10px;
+  }
+
+  .studio-hero,
+  .transport-dock,
+  .view-section,
+  .piano-dock {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
