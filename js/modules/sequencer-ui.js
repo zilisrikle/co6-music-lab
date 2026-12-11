@@ -253,6 +253,10 @@
           st.drumPattern = SIXEYES.Store.cloneDrumPreset(e.target.value);
           renderDrumMatrix();
         }
+        if (SIXEYES.Sampler) {
+          SIXEYES.Audio.ensureContext();
+          SIXEYES.Sampler.preloadForCurrentSong();
+        }
       };
 
       const range = div.querySelector('input[type="range"]');

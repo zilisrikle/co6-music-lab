@@ -172,12 +172,17 @@
     drumPattern: null, // 4x16 editable grid cloned from DRUM_PRESETS
 
     // FX & Performance
-    filterFreq: 3400,
-    filterQ: 1.5,
+    filterFreq: 4200,
+    filterQ: 1.4,
+    reverbWet: 0.34,
     delayWet: 0.22,
-    swing: 0.08,
+    swing: 0.1,
     sidechain: true,
+    humanize: true,
+    hdSamples: true,
     vinylNoise: false,
+    ambientTexture: "none", // none | rain | ocean | club
+    textureVol: 0.35,
     scaleLock: false,
 
     // Playback runtime
@@ -253,6 +258,10 @@
     state.stems.chords.style = song.stems.chords || "ep";
     state.stems.arp.style = song.stems.arp || "pluck";
     state.drumPattern = cloneDrumPreset(state.stems.drums.style);
+
+    if (SIXEYES.Sampler) {
+      SIXEYES.Sampler.preloadForCurrentSong();
+    }
 
     emit("songLoaded");
   }

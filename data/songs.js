@@ -18,7 +18,7 @@
       rootPc: 0, // C
       modeId: "ionian",
       chordSymbols: ["Fmaj9", "Em7", "Dm9", "Cmaj9"],
-      stems: { drums: "neojazz", bass: "warmSub", chords: "ep", arp: "shimmer" },
+      stems: { drums: "neojazz", bass: "uprightBass", chords: "ep", arp: "vibraphone" },
       analysis: {
         headline: "FKJ — 丝绒法式 Neo-Soul 级进律动拆解",
         modeText: "核心调式：<b>C 自然大调（全白键九和弦延伸）</b>。FKJ 极度擅长用 <b>Maj9 / m9</b> 把最普通的白键和弦打磨出绸缎般的法式松弛感，几乎听不到尖锐的不协和。",
@@ -36,7 +36,7 @@
       rootPc: 0, // C minor
       modeId: "aeolian",
       chordSymbols: ["Cm9", "Abmaj7", "Fm9", "G7sus4"],
-      stems: { drums: "minimal", bass: "warmSub", chords: "pad", arp: "shimmer" },
+      stems: { drums: "minimal", bass: "warmSub", chords: "mellotron", arp: "mellotronFlute" },
       analysis: {
         headline: 'NICOLAS JAAR — "MI MUJER" 慢速催眠电子解构',
         modeText: "核心调式：<b>C 自然小调（3 个降号 Bb, Eb, Ab）</b>。Nicolas Jaar 的标志是将舞曲降速至 <b>104 BPM</b>，在大量留白空间中用克制的低频与暗色调和弦制造电影级张力。",
@@ -54,7 +54,7 @@
       rootPc: 2, // D
       modeId: "dorian",
       chordSymbols: ["Dm7", "G9", "Cmaj7", "A7sus4"],
-      stems: { drums: "disco", bass: "octave", chords: "ep", arp: "pluck" },
+      stems: { drums: "disco", bass: "slap", chords: "ep", arp: "vibraphone" },
       analysis: {
         headline: "PURPLE DISCO MACHINE — NU-DISCO 风格拆解",
         modeText: "核心调式：<b>D 多利亚调式（D Dorian）</b>，全白键即可弹出高级复古放克味。把自然小调第 6 级（Bb）升高为还原 B，瞬间扫除苦情、注入迪斯科光泽。",
@@ -72,7 +72,7 @@
       rootPc: 6, // F#m
       modeId: "aeolian",
       chordSymbols: ["F#m9", "Dmaj7", "Aadd9", "E6"],
-      stems: { drums: "uk90", bass: "rolling", chords: "ravePiano", arp: "shimmer" },
+      stems: { drums: "uk90", bass: "fingerBass", chords: "cp80", arp: "harp" },
       analysis: {
         headline: 'FRED AGAIN.. — "DELILAH" 情绪碎拍舞池公式',
         modeText: "核心调式：<b>F# 自然小调 / A 关系大调</b>（134 BPM）。Fred again.. 最动人的是把极私密的心碎钢琴和弦（add9 / maj7）直接推进高速 UK House 抽吸律动里。",
@@ -90,7 +90,7 @@
       rootPc: 9, // A minor
       modeId: "aeolian",
       chordSymbols: ["Fmaj7", "G6", "Em7", "Am9"],
-      stems: { drums: "ambient", bass: "warmSub", chords: "feltPiano", arp: "bell" },
+      stems: { drums: "ambient", bass: "uprightBass", chords: "grand", arp: "bell" },
       analysis: {
         headline: '坂本龙一 — "圣诞快乐，劳伦斯先生" 东方印象派和声',
         modeText: "核心调式：<b>A 自然小调与东方五声交织</b>。教授巧妙地避免传统西方古典的 V7→I 强终止，而是用大量 <b>六度、七度与九度悬浮音</b> 构建晶莹剔透、带着冬日雪景般克制的东方诗意。",
@@ -108,7 +108,7 @@
       rootPc: 8, // Ab major
       modeId: "ionian",
       chordSymbols: ["Abmaj7", "Dbmaj9", "Fm9", "Ebmaj7"],
-      stems: { drums: "ambient", bass: "warmSub", chords: "pad", arp: "shimmer" },
+      stems: { drums: "ambient", bass: "warmSub", chords: "mellotron", arp: "harp" },
       analysis: {
         headline: 'BRIAN ENO — "机场音乐 1/1" 生成氛围美学',
         modeText: "核心调式：<b>Ab 自然大调（4 个降号，温暖绒毛质感）</b>。氛围音乐之父 Brian Eno 提出「音乐应像空气和光线一样可被忽视也可被深听」，因此节奏极度弱化，让大七/大九和弦在空间延迟中自然呼吸。",
@@ -126,7 +126,7 @@
       rootPc: 0, // C minor
       modeId: "aeolian",
       chordSymbols: ["Cm9", "Bb6", "Abmaj7", "Gm7"],
-      stems: { drums: "minimal", bass: "rolling", chords: "pad", arp: "pluck" },
+      stems: { drums: "minimal", bass: "rolling", chords: "pad", arp: "marimba" },
       analysis: {
         headline: 'HVOB — "AZRAEL" 维也纳极简暗黑旋律电子',
         modeText: "核心调式：<b>C 自然小调</b>（122 BPM）。奥地利双人组 HVOB 以冷静克制的北欧/维也纳极简美学著称：极度干净的 909 脉冲鼓，包裹着迷雾般层层推进的小调下行和弦。",
@@ -144,7 +144,7 @@
       rootPc: 6, // F#m
       modeId: "aeolian",
       chordSymbols: ["F#m7", "E6", "Dmaj7", "C#m7"],
-      stems: { drums: "lofi", bass: "warmSub", chords: "lofiKeys", arp: "shimmer" },
+      stems: { drums: "lofi", bass: "fingerBass", chords: "lofiKeys", arp: "marimba" },
       analysis: {
         headline: 'GLASS ANIMALS — "GOOEY" 热带迷幻磁带律动',
         modeText: "核心调式：<b>F# 自然小调</b>（94 BPM）。微醺晃动的磁带失谐键盘（Lo-fi Detuned Keys）与热带丛林般的慵懒切分贝斯，构成 Glass Animals 标志性的迷幻果冻质感。",
@@ -162,7 +162,7 @@
       rootPc: 4, // E minor
       modeId: "dorian",
       chordSymbols: ["Cmaj7", "D9", "Bm7", "Em9"],
-      stems: { drums: "synthpop", bass: "slap", chords: "clav", arp: "bell" },
+      stems: { drums: "synthpop", bass: "slap", chords: "cp80", arp: "bell" },
       analysis: {
         headline: 'YMO — "TONG POO (东风)" 东京合成器流行先驱',
         modeText: "核心调式：<b>E 小调 / 多利亚融合</b>（128 BPM）。坂本龙一、细野晴臣与高桥幸宏将东方五声旋律嫁接到爵士融合和弦与 80 年代模拟合成器律动上，奠定了整个亚洲电子流行美学。",
@@ -180,7 +180,7 @@
       rootPc: 5, // F major
       modeId: "ionian",
       chordSymbols: ["Fmaj7", "C/E", "Dm9", "Bbmaj7"],
-      stems: { drums: "pop", bass: "warmSub", chords: "feltPiano", arp: "bell" },
+      stems: { drums: "pop", bass: "uprightBass", chords: "grand", arp: "nylonGuitar" },
       analysis: {
         headline: '陈奕迅 — "富士山下" 港乐黄金下行低音线',
         modeText: "核心调式：<b>F 自然大调</b>（82 BPM，温柔 1 降号 Bb）。港乐最抓心的编曲密码之一就是<b>转位斜杠和弦（C/E）</b>：让贝斯低音从 F → E → D → Bb 如台阶般缓缓流淌，温柔又克制地戳中泪点。",
@@ -198,7 +198,7 @@
       rootPc: 4, // E dorian
       modeId: "dorian",
       chordSymbols: ["Em9", "A13", "Cmaj9", "B7#9"],
-      stems: { drums: "neojazz", bass: "slap", chords: "clav", arp: "pluck" },
+      stems: { drums: "neojazz", bass: "slap", chords: "jazzGuitar", arp: "vibraphone" },
       analysis: {
         headline: "顾忠山 & 红节奏 — 现代融合爵士放克和声解构",
         modeText: "核心调式：<b>E 多利亚（E Dorian）融合爵士</b>（106 BPM）。核心魅力在于 <b>A13（大六/十三音明亮律动）</b> 与末尾极具布鲁斯张力的 <b>B7#9（Hendrix 增九属和弦）</b> 强力拉回主和弦 Em9。",
@@ -216,7 +216,7 @@
       rootPc: 4, // E minor
       modeId: "aeolian",
       chordSymbols: ["Em9", "Cmaj7", "D6", "Bm7"],
-      stems: { drums: "dembow", bass: "warmSub", chords: "pad", arp: "pluck" },
+      stems: { drums: "dembow", bass: "warmSub", chords: "pad", arp: "nylonGuitar" },
       analysis: {
         headline: 'BAD BUNNY — "DÁKITI" 赛博迷幻拉丁雷鬼顿',
         modeText: "核心调式：<b>E 自然小调</b>（109 BPM）。Bad Bunny 颠覆传统拉丁舞曲的秘密是把 <b>Synthwave 迷幻合成器长音</b> 直接套在标志性 <b>Dembow（咚-哒-咚-哒）切分鼓点</b> 上，慵懒又上头。",

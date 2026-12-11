@@ -150,36 +150,46 @@
 
   const STEM_OPTIONS = {
     drums: [
-      { id: "disco", label: "Nu-Disco 四四拍切分" },
-      { id: "uk90", label: "Fred again.. / UK House" },
-      { id: "minimal", label: "HVOB / Jaar 极简脉冲" },
-      { id: "ambient", label: "Ambient / 坂本龙一 呼吸感" },
-      { id: "neojazz", label: "FKJ / 顾忠山 Neo-Jazz" },
-      { id: "dembow", label: "Bad Bunny 雷鬼顿 Dembow" },
-      { id: "synthpop", label: "YMO 80s 合成器流行" },
-      { id: "lofi", label: "Glass Animals 迷幻慵懒" },
-      { id: "pop", label: "港乐抒情 8-Beat" }
+      { id: "disco",    label: "Nu-Disco 四四拍 (LinnDrum 真鼓)" },
+      { id: "uk90",     label: "Fred again.. / UK House (TR-808)" },
+      { id: "minimal",  label: "HVOB / Jaar 极简脉冲 (CR-8000)" },
+      { id: "ambient",  label: "Ambient / 坂本龙一 极轻呼吸" },
+      { id: "neojazz",  label: "FKJ / 顾忠山 Neo-Jazz (CR-8000)" },
+      { id: "dembow",   label: "Bad Bunny 雷鬼顿 Dembow (808)" },
+      { id: "synthpop", label: "YMO 80s 合成器流行 (LinnDrum)" },
+      { id: "lofi",     label: "Glass Animals 迷幻慵懒 (808)" },
+      { id: "pop",      label: "港乐抒情 8-Beat (LinnDrum)" }
     ],
     bass: [
-      { id: "octave", label: "PDM 八度跳跃放克贝斯" },
-      { id: "rolling", label: "UK House / HVOB 16分滚动 Sub" },
-      { id: "slap", label: "YMO / 顾忠山 切分 Slap Synth" },
-      { id: "acidBass", label: "TB-303 酸味共鸣低音" },
-      { id: "warmSub", label: "FKJ / Eno / Bad Bunny 丝绒 Sub" }
+      { id: "uprightBass", label: "✦ 原声爵士贝斯 Upright (真采样)" },
+      { id: "slap",        label: "✦ 放克 Slap 电贝斯 (真采样)" },
+      { id: "fingerBass",  label: "✦ 温暖指弹电贝斯 (真采样)" },
+      { id: "warmSub",     label: "深潜丝绒模拟 Sub-Bass" },
+      { id: "octave",      label: "PDM 八度跳跃放克合成贝斯" },
+      { id: "rolling",     label: "UK House / HVOB 16分滚动 Sub" },
+      { id: "acidBass",    label: "TB-303 酸味共鸣低音" }
     ],
     chords: [
-      { id: "ep", label: "FKJ 温暖 Suitcase 电钢琴" },
-      { id: "feltPiano", label: "坂本龙一 柔焦毡音钢琴 Felt" },
-      { id: "pad", label: "Brian Eno / HVOB 极光长音 Pad" },
-      { id: "ravePiano", label: "Fred again.. 狂喜情绪钢琴" },
-      { id: "clav", label: "YMO / 顾忠山 弹性拨弦 Clav" },
-      { id: "lofiKeys", label: "Glass Animals 失谐磁带键" }
+      { id: "grand",      label: "✦ 施坦威三角钢琴 Grand (真采样)" },
+      { id: "ep",         label: "✦ 复古电钢 Wurlitzer EP200 (真采样)" },
+      { id: "cp80",       label: "✦ 经典电三角钢琴 CP80 (真采样)" },
+      { id: "jazzGuitar", label: "✦ 爵士空心电吉他 (真采样)" },
+      { id: "mellotron",  label: "✦ Mellotron 磁带弦乐 (真采样)" },
+      { id: "lofiKeys",   label: "✦ 复古微醺键 Pianet T (真采样)" },
+      { id: "pad",        label: "✦ 极光温暖长音 Warm Pad (真采样)" },
+      { id: "clav",       label: "✦ 放克弹性 Clavinet (真采样)" },
+      { id: "feltPiano",  label: "✦ 柔焦施坦威钢琴 Felt (真采样)" },
+      { id: "ravePiano",  label: "✦ 90s 舞池钢琴 CP80 (真采样)" }
     ],
     arp: [
-      { id: "shimmer", label: "Polarise 极光泛音碎星" },
-      { id: "bell", label: "坂本龙一 / YMO 玻璃钟声" },
-      { id: "pluck", label: "Melodic 梦幻双八度跳音" },
-      { id: "acid", label: "303 共鸣酸味 16分琶音" }
+      { id: "vibraphone",     label: "✦ 爵士颤音琴 Vibraphone (真采样)" },
+      { id: "marimba",        label: "✦ 温暖木琴 Marimba (真采样)" },
+      { id: "nylonGuitar",    label: "✦ 古典尼龙吉他 Nylon (真采样)" },
+      { id: "harp",           label: "✦ 梦幻竖琴 Harp (真采样)" },
+      { id: "mellotronFlute", label: "✦ Mellotron 磁带长笛 (真采样)" },
+      { id: "bell",           label: "✦ 玻璃钢片琴 Celesta (真采样)" },
+      { id: "shimmer",        label: "Polarise 极光泛音碎星 (合成)" },
+      { id: "acid",           label: "303 共鸣酸味 16分琶音 (合成)" }
     ]
   };
 

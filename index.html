@@ -70,27 +70,29 @@
       <!-- Global Sticky Transport & FX Bar -->
       <div class="transport-dock">
         <div class="transport-controls">
-          <button class="btn btn-play" id="playBtn">▶ 启动拼贴播放</button>
-          <button class="btn btn-sm btn-pill" id="sidechainBtn" title="舞池四四拍抽吸感">PUMP: ON</button>
-          <button class="btn btn-sm btn-pill" id="vinylBtn" title="黑胶温暖底噪">VINYL: OFF</button>
+          <button class="btn btn-play" id="playBtn">▶ 启动播放</button>
+          <button class="btn btn-sm btn-pill btn-cobalt" id="hdSamplerBtn" title="使用 smplr 真乐器高清采样">✦ HD采样</button>
+          <button class="btn btn-sm btn-pill btn-cobalt" id="humanizeBtn" title="真人微错落拨奏与力度起伏">人性化</button>
+          <button class="btn btn-sm btn-pill" id="sidechainBtn" title="舞池四四拍抽吸感">抽吸</button>
+          <button class="btn btn-sm btn-pill" id="vinylBtn" title="黑胶温暖底噪">黑胶</button>
         </div>
 
         <div class="transport-sliders">
           <div class="slider-field">
-            <label><span>BPM 速度</span><strong id="bpmVal">120</strong></label>
-            <input type="range" id="bpmSlider" min="72" max="156" value="120" />
+            <label><span>BPM 速度</span><strong id="bpmVal">96</strong></label>
+            <input type="range" id="bpmSlider" min="72" max="156" value="96" />
           </div>
           <div class="slider-field">
-            <label><span>DJ 滤波</span><strong id="filterVal">3400 Hz</strong></label>
-            <input type="range" id="filterSlider" min="260" max="9000" value="3400" />
+            <label><span>大厅混响</span><strong id="reverbVal">34%</strong></label>
+            <input type="range" id="reverbSlider" min="0" max="85" value="34" />
+          </div>
+          <div class="slider-field">
+            <label><span>DJ 滤波</span><strong id="filterVal">4200 Hz</strong></label>
+            <input type="range" id="filterSlider" min="260" max="9000" value="4200" />
           </div>
           <div class="slider-field">
             <label><span>空间回声</span><strong id="delayVal">22%</strong></label>
             <input type="range" id="delaySlider" min="0" max="65" value="22" />
-          </div>
-          <div class="slider-field">
-            <label><span>摇摆 SWING</span><strong id="swingVal">8%</strong></label>
-            <input type="range" id="swingSlider" min="0" max="50" value="8" />
           </div>
         </div>
 
@@ -98,6 +100,7 @@
           <button class="btn btn-sm btn-danger btn-pill" id="recordBtn">● 录制导出</button>
         </div>
       </div>
+      <div class="sampler-status-strip" id="samplerStatusStrip">✦ HD 真实乐器采样引擎待命（施坦威三角钢琴 · Wurlitzer 电钢 · Mellotron · TR-808/LinnDrum — 点击播放自动按需加载）</div>
 
       <!-- Workspace Tab Views -->
       <main class="workspace-views">
@@ -134,8 +137,56 @@
                 <div style="margin-top:16px;">
                   <div class="section-header" style="margin-bottom:6px;">
                     <span class="tag-label outline">16-STEP GROOVE MATRIX // 点击格子手绘你的鼓点律动</span>
+                    <div class="slider-field" style="width:140px;">
+                      <label><span>摇摆 SWING</span><strong id="swingVal">10%</strong></label>
+                      <input type="range" id="swingSlider" min="0" max="50" value="10" />
+                    </div>
                   </div>
                   <div class="drum-matrix" id="drumMatrix"></div>
+                </div>
+              </div>
+
+              <!-- Ambient Textures + Freesound.org Live Public Sample Layer -->
+              <div class="panel-card frosted">
+                <div class="section-header">
+                  <span class="tag-label cobalt">TEXTURE &amp; FREESOUND // 环境氛围与真实采样叠加轨</span>
+                  <div class="slider-field" style="width:130px;">
+                    <label><span>氛围音量</span><strong id="textureVolVal">35%</strong></label>
+                    <input type="range" id="textureVolSlider" min="5" max="100" value="35" />
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+                  <span style="font-family:var(--font-mono); font-size:10px; font-weight:700; color:var(--ink-muted);">免Key内置氛围：</span>
+                  <button class="btn btn-sm btn-pill" type="button" data-amb-tex="rain">🌧 雨夜窗台</button>
+                  <button class="btn btn-sm btn-pill" type="button" data-amb-tex="ocean">🌊 海洋呼吸 (Eno)</button>
+                  <button class="btn btn-sm btn-pill" type="button" data-amb-tex="club">🌃 深夜空气</button>
+                </div>
+
+                <div class="fs-box">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                    <span style="font-family:var(--font-mono); font-size:10.5px; font-weight:700; color:var(--cobalt);">FREESOUND.ORG 60万+ 真实环境声/人声切片检索</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      <span id="activeFreesoundLabel" style="font-family:var(--font-mono); font-size:10px; color:var(--ink-muted);">未叠加外部采样</span>
+                      <button class="btn btn-sm btn-pill btn-ghost" id="stopFreesoundLoopBtn" type="button" style="display:none;">■ 停止循环</button>
+                    </div>
+                  </div>
+
+                  <div style="display:grid; grid-template-columns: 1fr 1.25fr auto; gap:7px; margin-bottom:8px;">
+                    <input class="field-input" id="freesoundToken" type="password" placeholder="Freesound Token (免费申请)" />
+                    <input class="field-input" id="freesoundQuery" placeholder="搜真实采样 (rain / vocal / sax)" />
+                    <button class="btn btn-sm btn-cobalt btn-pill" id="freesoundSearchBtn" type="button">检索采样</button>
+                  </div>
+
+                  <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
+                    <button class="btn btn-sm btn-pill btn-ghost" type="button" data-fs-tag="rain ambient">rain ambient</button>
+                    <button class="btn btn-sm btn-pill btn-ghost" type="button" data-fs-tag="vocal chop">vocal chop</button>
+                    <button class="btn btn-sm btn-pill btn-ghost" type="button" data-fs-tag="vinyl crackle">vinyl crackle</button>
+                    <button class="btn btn-sm btn-pill btn-ghost" type="button" data-fs-tag="jazz sax">jazz sax</button>
+                    <button class="btn btn-sm btn-pill btn-ghost" type="button" data-fs-tag="tokyo street">tokyo street</button>
+                  </div>
+
+                  <div id="freesoundResults"></div>
                 </div>
               </div>
 
@@ -563,6 +614,7 @@
   <script src="data/recipes.js"></script>
   <script src="data/songs.js"></script>
   <script src="js/core/store.js"></script>
+  <script src="js/core/sampler-bridge.js"></script>
   <script src="js/core/audio-engine.js"></script>
   <script src="js/modules/visualizer.js"></script>
   <script src="js/modules/circle-of-fifths.js"></script>
@@ -571,6 +623,7 @@
   <script src="js/modules/song-ingest.js"></script>
   <script src="js/modules/ear-gym.js"></script>
   <script src="js/modules/song-studio.js"></script>
+  <script src="js/modules/freesound-layer.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

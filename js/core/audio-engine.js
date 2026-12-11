@@ -8,6 +8,8 @@
   let ctx = null;
   let masterFilter = null;
   let duckGain = null;
+  let reverbNode = null;
+  let reverbWetGain = null;
   let delayNode = null;
   let delayFeedback = null;
   let delayWetGain = null;
@@ -20,10 +22,48 @@
   let isRecording = false;
   let vinylSource = null;
   let vinylGain = null;
+  let textureSource = null;
+  let textureLfo = null;
+  let textureGain = null;
+  let freesoundSource = null;
+  let freesoundGain = null;
+  let currentFreesoundName = "";
 
   let stepTimer = null;
   let stepCallbacks = new Set();
   let lastKickTime = 0;
+
+  /**
+   * Synthesize a lush, silky 2.6-second stereo studio hall reverb impulse response
+   */
+  function createHallImpulse(audioCtx, duration = 2.6, decay = 2.8) {
+    const sr = audioCtx.sampleRate;
+    const len = Math.floor(sr * duration);
+    const impulse = audioCtx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / len;
+        const env = Math.pow(1 - t, decay);
+        // Gentle early-reflection air + warm high-frequency damping
+        const raw = (Math.random() * 2 - 1) * env;
+        lp = lp * 0.62 + raw * 0.38;
+        data[i] = lp * (i < sr * 0.03 ? 0.55 : 1.0);
+      }
+    }
+    return impulse;
+  }
+
+  function humanJitter(rangeSec = 0.006) {
+    if (!SIXEYES.Store.state.humanize) return 0;
+    return (Math.random() * 2 - 1) * rangeSec;
+  }
+
+  function humanVel(base = 92, spread = 14) {
+    if (!SIXEYES.Store.state.humanize) return base;
+    return Math.max(24, Math.min(125, base + (Math.random() * 2 - 1) * spread));
+  }
 
   function midiToFreq(m) {
     return 440 * Math.pow(2, (m - 69) / 12);
@@ -57,6 +97,19 @@
       duckGain = ctx.createGain();
       duckGain.gain.value = 1.0;
 
+      // Lush Stereo Convolution Hall Reverb Send
+      reverbNode = ctx.createConvolver();
+      reverbNode.buffer = createHallImpulse(ctx, 2.7, 2.6);
+      const reverbHp = ctx.createBiquadFilter();
+      reverbHp.type = "highpass";
+      reverbHp.frequency.value = 180;
+      reverbWetGain = ctx.createGain();
+      reverbWetGain.gain.value = SIXEYES.Store.state.reverbWet;
+
+      reverbNode.connect(reverbHp);
+      reverbHp.connect(reverbWetGain);
+      reverbWetGain.connect(compressor);
+
       // Stereo Delay FX send
       delayNode = ctx.createDelay(1.5);
       delayNode.delayTime.value = (60 / SIXEYES.Store.state.bpm) * 0.75; // dotted 8th
@@ -76,17 +129,29 @@
 
       // Master Output + Recording tap
       masterOut = ctx.createGain();
-      masterOut.gain.value = 0.9;
+      masterOut.gain.value = 0.92;
       recordDest = ctx.createMediaStreamDestination();
 
       duckGain.connect(masterFilter);
       masterFilter.connect(compressor);
+      masterFilter.connect(reverbNode);
       masterFilter.connect(delayNode);
 
       compressor.connect(analyser);
       analyser.connect(masterOut);
       masterOut.connect(ctx.destination);
       masterOut.connect(recordDest);
+
+      // Initialize smplr HD sampled instrument buses routing right into our Studio FX!
+      if (SIXEYES.Sampler) {
+        SIXEYES.Sampler.initBuses(ctx, {
+          chords: duckGain,
+          bass: duckGain,
+          lead: masterFilter,
+          drums: compressor
+        });
+        SIXEYES.Sampler.preloadForCurrentSong();
+      }
     }
 
     if (ctx.state === "suspended") {
@@ -101,9 +166,116 @@
     const now = ctx.currentTime;
     masterFilter.frequency.setTargetAtTime(st.filterFreq, now, 0.02);
     masterFilter.Q.setTargetAtTime(st.filterQ, now, 0.02);
+    if (reverbWetGain) reverbWetGain.gain.setTargetAtTime(st.reverbWet, now, 0.03);
     delayWetGain.gain.setTargetAtTime(st.delayWet, now, 0.03);
     delayNode.delayTime.setTargetAtTime((60 / st.bpm) * 0.75, now, 0.05);
     toggleVinylNoise(st.vinylNoise);
+    if (textureGain) textureGain.gain.setTargetAtTime(st.textureVol * 0.45, now, 0.05);
+    if (freesoundGain) freesoundGain.gain.setTargetAtTime(st.textureVol * 0.7, now, 0.05);
+  }
+
+  // ---- Built-in Procedural Ambient Textures (Rain / Ocean / Club Air) ----
+  function setAmbientTexture(mode) {
+    ensureContext();
+    SIXEYES.Store.state.ambientTexture = mode;
+
+    if (textureSource) {
+      try { textureSource.stop(); } catch {}
+      textureSource.disconnect();
+      textureSource = null;
+    }
+    if (textureLfo) {
+      try { textureLfo.stop(); } catch {}
+      textureLfo.disconnect();
+      textureLfo = null;
+    }
+    if (mode === "none") return;
+
+    // Create 4-second seamless pink/brown stereo atmospheric buffer
+    const len = ctx.sampleRate * 4;
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + w * 0.029;
+        b1 = 0.985 * b1 + w * 0.032;
+        b2 = 0.95 * b2 + w * 0.048;
+        let sample = (b0 + b1 + b2) * 0.45;
+        if (mode === "rain" && Math.random() > 0.996) {
+          sample += (Math.random() * 2 - 1) * 0.25;
+        }
+        d[i] = sample;
+      }
+    }
+
+    textureSource = ctx.createBufferSource();
+    textureSource.buffer = buf;
+    textureSource.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = mode === "rain" ? "bandpass" : "lowpass";
+    filter.frequency.value = mode === "rain" ? 1600 : mode === "ocean" ? 420 : 280;
+    filter.Q.value = mode === "rain" ? 0.6 : 1.1;
+
+    textureGain = ctx.createGain();
+    textureGain.gain.value = SIXEYES.Store.state.textureVol * 0.45;
+
+    if (mode === "ocean") {
+      // Gentle 0.14 Hz wave breathing modulation
+      textureLfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      textureLfo.frequency.value = 0.14;
+      lfoGain.gain.value = 260;
+      textureLfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+      textureLfo.start();
+    }
+
+    textureSource.connect(filter);
+    filter.connect(textureGain);
+    textureGain.connect(reverbNode);
+    textureGain.connect(masterOut);
+    textureSource.start();
+  }
+
+  // ---- Freesound.org Public Sample Loop Layer ----
+  async function loadFreesoundLoop(previewUrl, name = "Freesound Texture") {
+    ensureContext();
+    stopFreesoundLoop();
+    const res = await fetch(previewUrl);
+    if (!res.ok) throw new Error("Audio fetch failed");
+    const arr = await res.arrayBuffer();
+    const decoded = await ctx.decodeAudioData(arr);
+
+    freesoundSource = ctx.createBufferSource();
+    freesoundSource.buffer = decoded;
+    freesoundSource.loop = true;
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 5200;
+
+    freesoundGain = ctx.createGain();
+    freesoundGain.gain.value = SIXEYES.Store.state.textureVol * 0.7;
+
+    freesoundSource.connect(lp);
+    lp.connect(freesoundGain);
+    freesoundGain.connect(reverbNode);
+    freesoundGain.connect(compressor);
+    freesoundSource.start();
+    currentFreesoundName = name;
+    return name;
+  }
+
+  function stopFreesoundLoop() {
+    if (freesoundSource) {
+      try { freesoundSource.stop(); } catch {}
+      freesoundSource.disconnect();
+      freesoundSource = null;
+    }
+    currentFreesoundName = "";
   }
 
   function toggleVinylNoise(enabled) {
@@ -233,258 +405,294 @@
     noise.start(time);
   }
 
-  // ---- Bass Synthesizer ----
+  // ---- Bass Synthesizer (Hybrid HD Sampler + Warm Analog Fallback) ----
   function playBass(midi, time, style = "octave", dur = 0.18, vol = 0.42) {
+    const t = Math.max(ctx.currentTime, time + humanJitter(0.004));
+    if (SIXEYES.Sampler && ["uprightBass", "slap", "fingerBass"].includes(style)) {
+      const ok = SIXEYES.Sampler.playNote(style, midi, t, Math.max(0.26, dur * 1.4), humanVel(Math.round(vol * 195), 10));
+      if (ok) return;
+    }
+
     const osc = ctx.createOscillator();
     const sub = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
 
     const freq = midiToFreq(midi);
-    osc.frequency.setValueAtTime(freq, time);
-    sub.frequency.setValueAtTime(freq, time);
+    osc.frequency.setValueAtTime(freq, t);
+    sub.frequency.setValueAtTime(freq, t);
     sub.type = "sine";
 
     if (style === "slap") {
       osc.type = "square";
       filter.type = "lowpass";
-      filter.Q.value = 3.5;
-      filter.frequency.setValueAtTime(1600, time);
-      filter.frequency.exponentialRampToValueAtTime(220, time + dur);
+      filter.Q.value = 3.2;
+      filter.frequency.setValueAtTime(1500, t);
+      filter.frequency.exponentialRampToValueAtTime(220, t + dur);
     } else if (style === "acidBass") {
       osc.type = "sawtooth";
       filter.type = "lowpass";
-      filter.Q.value = 10.5;
-      filter.frequency.setValueAtTime(1900, time);
-      filter.frequency.exponentialRampToValueAtTime(190, time + dur);
-    } else if (style === "warmSub") {
+      filter.Q.value = 9.5;
+      filter.frequency.setValueAtTime(1800, t);
+      filter.frequency.exponentialRampToValueAtTime(190, t + dur);
+    } else if (style === "warmSub" || style === "uprightBass" || style === "fingerBass") {
       osc.type = "triangle";
       filter.type = "lowpass";
-      filter.frequency.setValueAtTime(340, time);
+      filter.frequency.setValueAtTime(360, t);
     } else {
       osc.type = "sawtooth";
       filter.type = "lowpass";
       filter.Q.value = 1.6;
-      filter.frequency.setValueAtTime(680, time);
-      filter.frequency.exponentialRampToValueAtTime(160, time + dur);
+      filter.frequency.setValueAtTime(640, t);
+      filter.frequency.exponentialRampToValueAtTime(160, t + dur);
     }
 
-    gain.gain.setValueAtTime(vol, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
 
     osc.connect(filter);
     sub.connect(filter);
     filter.connect(gain);
     gain.connect(duckGain);
 
-    osc.start(time);
-    sub.start(time);
-    osc.stop(time + dur + 0.03);
-    sub.stop(time + dur + 0.03);
+    osc.start(t);
+    sub.start(t);
+    osc.stop(t + dur + 0.03);
+    sub.stop(t + dur + 0.03);
   }
 
-  // ---- Chord / Polyphonic Synthesizer ----
+  // ---- Chord / Polyphonic Instrument (Hybrid HD smplr Samples + Humanized Strum!) ----
   function playChord(midiNotes, time, style = "ep", volScale = 0.78) {
     ensureContext();
-    const dur = style === "pad" ? 1.8 : style === "feltPiano" ? 1.25 : style === "lofiKeys" ? 0.76 : style === "clav" ? 0.22 : 0.44;
+    const dur = style === "pad" || style === "mellotron" ? 1.95
+      : style === "grand" || style === "feltPiano" ? 1.35
+      : style === "lofiKeys" || style === "jazzGuitar" ? 0.85
+      : style === "clav" ? 0.28 : 0.62;
 
-    midiNotes.forEach((m) => {
+    const doHuman = SIXEYES.Store.state.humanize;
+    const strumStep = doHuman
+      ? (style === "jazzGuitar" ? 0.022 : style === "grand" || style === "feltPiano" || style === "ep" ? 0.014 : 0.007)
+      : 0;
+
+    // Try HD Studio Sampled Instrument first!
+    if (SIXEYES.Sampler && SIXEYES.Sampler.PATCH_CATALOG[style]) {
+      let playedAll = true;
+      midiNotes.forEach((m, idx) => {
+        const noteTime = Math.max(ctx.currentTime, time + idx * strumStep + humanJitter(0.004));
+        const baseVel = (style === "feltPiano" ? 68 : style === "pad" || style === "mellotron" ? 76 : 90) * volScale;
+        const ok = SIXEYES.Sampler.playNote(style, m, noteTime, dur, humanVel(baseVel, 12));
+        if (!ok) playedAll = false;
+      });
+      if (playedAll) return;
+    }
+
+    // Warm Synth Fallback (while CDN sample finishes initial 0.8s load or if offline)
+    midiNotes.forEach((m, idx) => {
+      const noteTime = Math.max(ctx.currentTime, time + idx * strumStep + humanJitter(0.004));
       const osc = ctx.createOscillator();
       const osc2 = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();
 
       const freq = midiToFreq(m);
-      osc.frequency.setValueAtTime(freq, time);
-      osc2.frequency.setValueAtTime(freq * (style === "lofiKeys" ? 1.0055 : style === "feltPiano" ? 1.0015 : 1.003), time);
+      osc.frequency.setValueAtTime(freq, noteTime);
+      osc2.frequency.setValueAtTime(freq * (style === "lofiKeys" ? 1.005 : 1.0025), noteTime);
 
-      if (style === "ep") {
+      if (style === "ep" || style === "jazzGuitar") {
         osc.type = "triangle";
         osc2.type = "sine";
         filter.type = "lowpass";
-        filter.frequency.setValueAtTime(2600, time);
-        filter.frequency.exponentialRampToValueAtTime(1050, time + dur);
-      } else if (style === "feltPiano") {
-        // Warm, intimate Sakamoto / Brian Eno muted felt piano
+        filter.frequency.setValueAtTime(2200, noteTime);
+        filter.frequency.exponentialRampToValueAtTime(920, noteTime + dur);
+      } else if (style === "feltPiano" || style === "grand") {
         osc.type = "sine";
         osc2.type = "triangle";
         filter.type = "lowpass";
-        filter.frequency.setValueAtTime(1450, time);
-        filter.frequency.exponentialRampToValueAtTime(580, time + dur);
-      } else if (style === "ravePiano") {
+        filter.frequency.setValueAtTime(1400, noteTime);
+        filter.frequency.exponentialRampToValueAtTime(520, noteTime + dur);
+      } else if (style === "ravePiano" || style === "cp80") {
         osc.type = "sawtooth";
         osc2.type = "triangle";
         filter.type = "lowpass";
-        filter.frequency.setValueAtTime(4000, time);
-        filter.frequency.exponentialRampToValueAtTime(1350, time + dur);
-      } else if (style === "pad") {
+        filter.frequency.setValueAtTime(3400, noteTime);
+        filter.frequency.exponentialRampToValueAtTime(1150, noteTime + dur);
+      } else if (style === "pad" || style === "mellotron") {
         osc.type = "sawtooth";
         osc2.type = "triangle";
         filter.type = "lowpass";
-        filter.frequency.setValueAtTime(1300, time);
+        filter.frequency.setValueAtTime(1150, noteTime);
       } else if (style === "clav") {
         osc.type = "square";
         osc2.type = "sawtooth";
         filter.type = "bandpass";
-        filter.frequency.setValueAtTime(1750, time);
+        filter.frequency.setValueAtTime(1650, noteTime);
         filter.Q.value = 1.4;
       } else {
-        // lofiKeys
         osc.type = "triangle";
         osc2.type = "triangle";
         filter.type = "lowpass";
-        filter.frequency.setValueAtTime(1550, time);
+        filter.frequency.setValueAtTime(1450, noteTime);
       }
 
-      const perVoice = ((style === "pad" ? 0.068 : style === "feltPiano" ? 0.095 : 0.1) * volScale) / Math.max(1, Math.sqrt(midiNotes.length / 3));
-      const atk = style === "pad" ? 0.32 : style === "feltPiano" ? 0.025 : style === "lofiKeys" ? 0.03 : 0.012;
+      const perVoice = ((style === "pad" || style === "mellotron" ? 0.062 : 0.088) * volScale) / Math.max(1, Math.sqrt(midiNotes.length / 3));
+      const atk = style === "pad" || style === "mellotron" ? 0.34 : style === "feltPiano" || style === "grand" ? 0.022 : 0.015;
 
-      gain.gain.setValueAtTime(0.0008, time);
-      gain.gain.linearRampToValueAtTime(perVoice, time + atk);
-      gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+      gain.gain.setValueAtTime(0.0008, noteTime);
+      gain.gain.linearRampToValueAtTime(perVoice, noteTime + atk);
+      gain.gain.exponentialRampToValueAtTime(0.0008, noteTime + dur);
 
       osc.connect(filter);
       osc2.connect(filter);
       filter.connect(gain);
       gain.connect(duckGain);
 
-      osc.start(time);
-      osc2.start(time);
-      osc.stop(time + dur + 0.06);
-      osc2.stop(time + dur + 0.06);
+      osc.start(noteTime);
+      osc2.start(noteTime);
+      osc.stop(noteTime + dur + 0.06);
+      osc2.stop(noteTime + dur + 0.06);
     });
   }
 
-  // ---- Arp / Lead Synthesizer ----
-  function playArp(midi, time, style = "pluck", volScale = 0.65) {
+  // ---- Arp / Texture Instrument (Hybrid HD Sampler + Synth) ----
+  function playArp(midi, time, style = "vibraphone", volScale = 0.65) {
+    const t = Math.max(ctx.currentTime, time + humanJitter(0.006));
+    if (SIXEYES.Sampler && SIXEYES.Sampler.PATCH_CATALOG[style]) {
+      const pitch = style === "harp" || style === "bell" ? midi + 12 : midi;
+      const ok = SIXEYES.Sampler.playNote(style, pitch, t, 0.38, humanVel(Math.round(84 * volScale), 14));
+      if (ok) return;
+    }
+
     const osc = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
 
     let pitch = midi + 12;
-    let dur = 0.16;
+    let dur = 0.18;
 
     if (style === "acid") {
       osc.type = "sawtooth";
       filter.type = "lowpass";
-      filter.Q.value = 9.5;
-      filter.frequency.setValueAtTime(2900, time);
-      filter.frequency.exponentialRampToValueAtTime(310, time + 0.15);
-    } else if (style === "bell") {
+      filter.Q.value = 9.0;
+      filter.frequency.setValueAtTime(2600, t);
+      filter.frequency.exponentialRampToValueAtTime(310, t + 0.15);
+    } else if (style === "bell" || style === "vibraphone" || style === "harp") {
       osc.type = "sine";
-      dur = 0.35;
+      dur = 0.38;
       filter.type = "highshelf";
       filter.frequency.value = 2400;
-      filter.gain.value = 5;
+      filter.gain.value = 4;
     } else if (style === "shimmer") {
       pitch = midi + 24;
       osc.type = "triangle";
-      dur = 0.28;
+      dur = 0.3;
       filter.type = "bandpass";
-      filter.frequency.value = 3400;
+      filter.frequency.value = 3200;
       filter.Q.value = 1.2;
     } else {
       osc.type = "triangle";
       filter.type = "lowpass";
-      filter.Q.value = 2.4;
-      filter.frequency.setValueAtTime(2200, time);
-      filter.frequency.exponentialRampToValueAtTime(420, time + 0.14);
+      filter.Q.value = 2.2;
+      filter.frequency.setValueAtTime(2000, t);
+      filter.frequency.exponentialRampToValueAtTime(420, t + 0.15);
     }
 
-    osc.frequency.setValueAtTime(midiToFreq(pitch), time);
-    gain.gain.setValueAtTime(0.18 * volScale, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+    osc.frequency.setValueAtTime(midiToFreq(pitch), t);
+    gain.gain.setValueAtTime(0.16 * volScale, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
 
     osc.connect(filter);
     filter.connect(gain);
     gain.connect(masterFilter);
 
-    osc.start(time);
-    osc.stop(time + dur + 0.02);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
   }
 
-  // ---- Motif Lead Synthesizer (5 Expressive Melodic Lead Patches) ----
-  function playMotifLead(midi, time, style = "bell", volScale = 0.78) {
+  // ---- Motif Lead Synthesizer (Hybrid HD Sampled Leads + Warm Synth) ----
+  function playMotifLead(midi, time, style = "vibraphone", volScale = 0.78) {
     ensureContext();
+    const t = Math.max(ctx.currentTime, time + humanJitter(0.005));
+
+    if (SIXEYES.Sampler && SIXEYES.Sampler.PATCH_CATALOG[style]) {
+      const dur = style === "mellotronFlute" || style === "airyFlute" ? 0.65 : 0.48;
+      const ok = SIXEYES.Sampler.playNote(style, midi, t, dur, humanVel(Math.round(96 * volScale), 12));
+      if (ok) return;
+    }
+
     const osc = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
 
     const freq = midiToFreq(midi);
-    let dur = 0.34;
-    let atk = 0.014;
+    let dur = 0.36;
+    let atk = 0.016;
 
-    if (style === "bell") {
-      // Crystal Sakamoto / YMO glassy bell
+    if (style === "bell" || style === "vibraphone" || style === "harp") {
       osc.type = "sine";
       osc2.type = "triangle";
-      osc.frequency.setValueAtTime(freq, time);
-      osc2.frequency.setValueAtTime(freq * 2, time);
+      osc.frequency.setValueAtTime(freq, t);
+      osc2.frequency.setValueAtTime(freq * 2, t);
       filter.type = "highshelf";
       filter.frequency.value = 2600;
       filter.gain.value = 4;
       dur = 0.46;
-    } else if (style === "warmLead") {
-      // Silky FKJ / analog synth lead
+    } else if (style === "warmLead" || style === "nylonGuitar") {
       osc.type = "sawtooth";
       osc2.type = "triangle";
-      osc.frequency.setValueAtTime(freq, time);
-      osc2.frequency.setValueAtTime(freq * 1.004, time);
+      osc.frequency.setValueAtTime(freq, t);
+      osc2.frequency.setValueAtTime(freq * 1.004, t);
       filter.type = "lowpass";
-      filter.Q.value = 2.6;
-      filter.frequency.setValueAtTime(2200, time);
-      filter.frequency.exponentialRampToValueAtTime(680, time + 0.36);
-      dur = 0.4;
+      filter.Q.value = 2.4;
+      filter.frequency.setValueAtTime(2100, t);
+      filter.frequency.exponentialRampToValueAtTime(640, t + 0.36);
+      dur = 0.42;
       atk = 0.025;
-    } else if (style === "pluckLead") {
-      // Punchy French House / Fred again.. melodic pluck
+    } else if (style === "pluckLead" || style === "marimba") {
       osc.type = "triangle";
       osc2.type = "square";
-      osc.frequency.setValueAtTime(freq, time);
-      osc2.frequency.setValueAtTime(freq * 1.002, time);
+      osc.frequency.setValueAtTime(freq, t);
+      osc2.frequency.setValueAtTime(freq * 1.002, t);
       filter.type = "lowpass";
-      filter.Q.value = 3.2;
-      filter.frequency.setValueAtTime(3400, time);
-      filter.frequency.exponentialRampToValueAtTime(420, time + 0.24);
-      dur = 0.26;
-    } else if (style === "airyFlute") {
-      // Dreamy Brian Eno / Glass Animals breathy flute
+      filter.Q.value = 2.8;
+      filter.frequency.setValueAtTime(3000, t);
+      filter.frequency.exponentialRampToValueAtTime(420, t + 0.24);
+      dur = 0.28;
+    } else if (style === "airyFlute" || style === "mellotronFlute") {
       osc.type = "sine";
       osc2.type = "sine";
-      osc.frequency.setValueAtTime(freq, time);
-      osc2.frequency.setValueAtTime(freq * 0.998, time);
+      osc.frequency.setValueAtTime(freq, t);
+      osc2.frequency.setValueAtTime(freq * 0.998, t);
       filter.type = "lowpass";
-      filter.frequency.value = 1800;
+      filter.frequency.value = 1750;
       dur = 0.56;
       atk = 0.06;
     } else {
-      // acidLead (Nicolas Jaar / HVOB resonant lead)
       osc.type = "sawtooth";
       osc2.type = "sawtooth";
-      osc.frequency.setValueAtTime(freq, time);
-      osc2.frequency.setValueAtTime(freq * 0.997, time);
+      osc.frequency.setValueAtTime(freq, t);
+      osc2.frequency.setValueAtTime(freq * 0.997, t);
       filter.type = "lowpass";
-      filter.Q.value = 8.5;
-      filter.frequency.setValueAtTime(2800, time);
-      filter.frequency.exponentialRampToValueAtTime(360, time + 0.28);
+      filter.Q.value = 8.0;
+      filter.frequency.setValueAtTime(2600, t);
+      filter.frequency.exponentialRampToValueAtTime(360, t + 0.28);
       dur = 0.3;
     }
 
-    const peak = 0.21 * volScale;
-    gain.gain.setValueAtTime(0.0008, time);
-    gain.gain.linearRampToValueAtTime(peak, time + atk);
-    gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+    const peak = 0.19 * volScale;
+    gain.gain.setValueAtTime(0.0008, t);
+    gain.gain.linearRampToValueAtTime(peak, t + atk);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
 
     osc.connect(filter);
     osc2.connect(filter);
     filter.connect(gain);
     gain.connect(masterFilter);
 
-    osc.start(time);
-    osc2.start(time);
-    osc.stop(time + dur + 0.04);
-    osc2.stop(time + dur + 0.04);
+    osc.start(t);
+    osc2.start(t);
+    osc.stop(t + dur + 0.04);
+    osc2.stop(t + dur + 0.04);
   }
 
   /**
@@ -647,13 +855,40 @@
 
     const sectionStems = isSongMode && section ? section.stems : null;
 
-    // 1. Drums
+    // 1. Drums (Hybrid Real Sampled DrumMachine + Punchy Analog Fallback!)
     if (isStemAudible("drums", sectionStems) && st.drumPattern) {
       const v = st.stems.drums.vol;
-      if (st.drumPattern.kick[stepInBar]) playKick(now, 0.85 * v);
-      if (st.drumPattern.clap[stepInBar]) playClap(now, 0.42 * v);
-      if (st.drumPattern.ch[stepInBar]) playHat(now, false, 0.2 * v);
-      if (st.drumPattern.oh[stepInBar]) playHat(now, true, 0.24 * v);
+      const dStyle = st.stems.drums.style;
+      if (st.drumPattern.kick[stepInBar]) {
+        lastKickTime = performance.now();
+        if (st.sidechain && duckGain) {
+          duckGain.gain.cancelScheduledValues(now);
+          duckGain.gain.setValueAtTime(0.32, now);
+          duckGain.gain.exponentialRampToValueAtTime(1.0, now + 0.2);
+        }
+        if (!(SIXEYES.Sampler && SIXEYES.Sampler.playDrumHit(dStyle, "kick", now, humanVel(104 * v, 6)))) {
+          playKick(now, 0.85 * v);
+        }
+      }
+      if (st.drumPattern.clap[stepInBar]) {
+        const t = Math.max(ctx.currentTime, now + humanJitter(0.004));
+        if (!(SIXEYES.Sampler && SIXEYES.Sampler.playDrumHit(dStyle, "clap", t, humanVel(94 * v, 10)))) {
+          playClap(t, 0.42 * v);
+        }
+      }
+      if (st.drumPattern.ch[stepInBar]) {
+        const t = Math.max(ctx.currentTime, now + humanJitter(0.006));
+        const vel = stepInBar % 4 === 0 ? 78 * v : 54 * v;
+        if (!(SIXEYES.Sampler && SIXEYES.Sampler.playDrumHit(dStyle, "ch", t, humanVel(vel, 12)))) {
+          playHat(t, false, 0.2 * v);
+        }
+      }
+      if (st.drumPattern.oh[stepInBar]) {
+        const t = Math.max(ctx.currentTime, now + humanJitter(0.005));
+        if (!(SIXEYES.Sampler && SIXEYES.Sampler.playDrumHit(dStyle, "oh", t, humanVel(76 * v, 10)))) {
+          playHat(t, true, 0.24 * v);
+        }
+      }
     }
 
     // 2. Bass
@@ -668,7 +903,7 @@
       } else if (bStyle === "slap") {
         if ([0, 3, 6, 8, 10, 14].includes(stepInBar)) {
           const note = stepInBar === 6 || stepInBar === 14 ? chord.bass + 12 : chord.bass;
-          playBass(note, now, bStyle, 0.14, v);
+          playBass(note, now, bStyle, 0.18, v);
         }
       } else if (bStyle === "acidBass") {
         if ([0, 2, 3, 6, 8, 11, 14].includes(stepInBar)) {
@@ -676,7 +911,11 @@
           playBass(note, now, bStyle, 0.15, v);
         }
       } else {
-        if (stepInBar === 0 || stepInBar === 10) playBass(chord.bass, now, bStyle, 0.52, v);
+        // warmSub, uprightBass, fingerBass
+        if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10) {
+          const note = stepInBar === 6 ? chord.bass + 7 : chord.bass;
+          playBass(note, now, bStyle, 0.48, v);
+        }
       }
     }
 
@@ -684,14 +923,14 @@
     if (isStemAudible("chords", sectionStems)) {
       const cStyle = st.stems.chords.style;
       const v = st.stems.chords.vol;
-      if (cStyle === "pad") {
+      if (cStyle === "pad" || cStyle === "mellotron") {
         if (stepInBar === 0) playChord(chord.midi, now, cStyle, v);
-      } else if (cStyle === "feltPiano") {
+      } else if (cStyle === "feltPiano" || cStyle === "grand") {
         if (stepInBar === 0 || stepInBar === 10) playChord(chord.midi, now, cStyle, v);
-      } else if (cStyle === "ravePiano") {
+      } else if (cStyle === "ravePiano" || cStyle === "cp80") {
         if ([0, 3, 6, 10, 12].includes(stepInBar)) playChord(chord.midi, now, cStyle, v);
-      } else if (cStyle === "clav") {
-        if ([0, 2, 6, 8, 11, 14].includes(stepInBar)) playChord(chord.midi, now, cStyle, v);
+      } else if (cStyle === "clav" || cStyle === "jazzGuitar") {
+        if ([0, 3, 6, 10, 14].includes(stepInBar)) playChord(chord.midi, now, cStyle, v);
       } else if (cStyle === "lofiKeys") {
         if (stepInBar === 0 || stepInBar === 10) playChord(chord.midi, now, cStyle, v);
       } else {
@@ -706,9 +945,9 @@
       const arpNote = chord.midi[stepInBar % chord.midi.length];
       if (aStyle === "acid") {
         if (stepInBar % 2 === 0 || stepInBar === 7 || stepInBar === 15) playArp(arpNote, now, aStyle, v);
-      } else if (aStyle === "bell") {
+      } else if (aStyle === "bell" || aStyle === "vibraphone" || aStyle === "marimba" || aStyle === "nylonGuitar") {
         if ([0, 4, 7, 12, 14].includes(stepInBar)) playArp(arpNote, now, aStyle, v);
-      } else if (aStyle === "shimmer") {
+      } else if (aStyle === "shimmer" || aStyle === "harp" || aStyle === "mellotronFlute") {
         if ([2, 6, 10, 14].includes(stepInBar)) playArp(arpNote, now, aStyle, v);
       } else {
         if (stepInBar % 2 === 1) playArp(arpNote, now, aStyle, v);
@@ -952,6 +1191,9 @@
   SIXEYES.Audio = {
     ensureContext,
     updateFxParams,
+    setAmbientTexture,
+    loadFreesoundLoop,
+    stopFreesoundLoop,
     togglePlay,
     toggleFullSongPlay,
     start,

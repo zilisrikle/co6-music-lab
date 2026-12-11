@@ -65,10 +65,10 @@
 }
 
 .btn-play {
-  min-width: 140px;
-  padding: 10px 20px;
+  min-width: 112px;
+  padding: 9px 16px;
   font-size: 12px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   border-radius: var(--radius-pill);
   background: linear-gradient(135deg, #1732e8 0%, #3855ff 100%);
   color: var(--paper-bright);
@@ -1434,5 +1434,42 @@ input[type="range"]::-webkit-slider-thumb:hover {
 @media (max-width: 720px) {
   .inspector-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* HD Sampler Status Strip & Freesound Texture Box */
+.sampler-status-strip {
+  padding: 5px 28px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  background: rgba(223, 148, 222, 0.22);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.fs-box {
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background: rgba(250, 249, 239, 0.66);
+  padding: 12px;
+}
+
+.fs-result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-top: 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: rgba(250, 249, 239, 0.85);
+}
+
+@media (max-width: 720px) {
+  .fs-box > div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
   }
 }

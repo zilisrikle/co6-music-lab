@@ -36,7 +36,7 @@
     const st = SIXEYES.Store.state;
     const playBtn = document.getElementById("playBtn");
     if (playBtn) {
-      playBtn.textContent = st.isPlaying ? "■ 停止播放" : "▶ 启动拼贴播放";
+      playBtn.textContent = st.isPlaying ? "■ 停止播放" : "▶ 启动播放";
       playBtn.classList.toggle("playing", st.isPlaying);
     }
 
@@ -50,6 +50,11 @@
     if (filterSlider) filterSlider.value = st.filterFreq;
     if (filterVal) filterVal.textContent = `${st.filterFreq} Hz`;
 
+    const reverbSlider = document.getElementById("reverbSlider");
+    const reverbVal = document.getElementById("reverbVal");
+    if (reverbSlider) reverbSlider.value = Math.round(st.reverbWet * 100);
+    if (reverbVal) reverbVal.textContent = `${Math.round(st.reverbWet * 100)}%`;
+
     const delaySlider = document.getElementById("delaySlider");
     const delayVal = document.getElementById("delayVal");
     if (delaySlider) delaySlider.value = Math.round(st.delayWet * 100);
@@ -60,16 +65,28 @@
     if (swingSlider) swingSlider.value = Math.round(st.swing * 100);
     if (swingVal) swingVal.textContent = `${Math.round(st.swing * 100)}%`;
 
+    const hdBtn = document.getElementById("hdSamplerBtn");
+    if (hdBtn) {
+      hdBtn.classList.toggle("btn-cobalt", st.hdSamples);
+      hdBtn.textContent = st.hdSamples ? "✦ HD采样" : "波形模式";
+    }
+
+    const humBtn = document.getElementById("humanizeBtn");
+    if (humBtn) {
+      humBtn.classList.toggle("btn-cobalt", st.humanize);
+      humBtn.textContent = st.humanize ? "人性化" : "机械拍";
+    }
+
     const scBtn = document.getElementById("sidechainBtn");
     if (scBtn) {
       scBtn.classList.toggle("btn-cobalt", st.sidechain);
-      scBtn.textContent = st.sidechain ? "PUMP: ON" : "PUMP: OFF";
+      scBtn.textContent = st.sidechain ? "抽吸" : "无抽吸";
     }
 
     const vinylBtn = document.getElementById("vinylBtn");
     if (vinylBtn) {
       vinylBtn.classList.toggle("btn-cobalt", st.vinylNoise);
-      vinylBtn.textContent = st.vinylNoise ? "VINYL: ON" : "VINYL: OFF";
+      vinylBtn.textContent = st.vinylNoise ? "黑胶 ON" : "黑胶";
     }
   }
 
@@ -95,6 +112,40 @@
         document.getElementById("specBpm").textContent = `${e.target.value} BPM`;
         SIXEYES.Audio.updateFxParams();
         SIXEYES.Audio.restartTimer();
+      };
+    }
+
+    // Reverb Slider
+    const reverbSlider = document.getElementById("reverbSlider");
+    if (reverbSlider) {
+      reverbSlider.oninput = (e) => {
+        SIXEYES.Store.state.reverbWet = Number(e.target.value) / 100;
+        document.getElementById("reverbVal").textContent = `${e.target.value}%`;
+        SIXEYES.Audio.updateFxParams();
+      };
+    }
+
+    // HD Sampler Toggle
+    const hdBtn = document.getElementById("hdSamplerBtn");
+    if (hdBtn) {
+      hdBtn.onclick = () => {
+        SIXEYES.Store.state.hdSamples = !SIXEYES.Store.state.hdSamples;
+        syncTransportUI();
+        if (SIXEYES.Store.state.hdSamples && SIXEYES.Sampler) {
+          SIXEYES.Audio.ensureContext();
+          SIXEYES.Sampler.preloadForCurrentSong();
+        }
+        toast(SIXEYES.Store.state.hdSamples ? "✦ 已开启 smplr 录音室真乐器采样" : "已切换为轻量模拟波形模式");
+      };
+    }
+
+    // Humanize Toggle
+    const humBtn = document.getElementById("humanizeBtn");
+    if (humBtn) {
+      humBtn.onclick = () => {
+        SIXEYES.Store.state.humanize = !SIXEYES.Store.state.humanize;
+        syncTransportUI();
+        toast(SIXEYES.Store.state.humanize ? "真人演奏人性化已开启（和弦微错落 + 力度呼吸）" : "已关闭人性化（精准机械节拍）");
       };
     }
 
@@ -170,6 +221,13 @@
     SIXEYES.SongIngest.init();
     SIXEYES.EarGym.init();
     if (SIXEYES.SongStudio) SIXEYES.SongStudio.init();
+    if (SIXEYES.FreesoundLayer) SIXEYES.FreesoundLayer.init();
+    if (SIXEYES.Sampler) {
+      const strip = document.getElementById("samplerStatusStrip");
+      SIXEYES.Sampler.onStatus(({ text }) => {
+        if (strip) strip.textContent = text;
+      });
+    }
     SIXEYES.Visualizer.init();
 
     // Subscribe to Store changes

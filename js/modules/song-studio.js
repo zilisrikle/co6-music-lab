@@ -42,11 +42,16 @@
   ];
 
   const LEAD_STYLES = [
-    { id: "bell",      label: "玻璃钟琴 Crystal Bell (坂本/YMO)" },
-    { id: "warmLead",  label: "温暖模拟主音 Warm Lead (FKJ)" },
-    { id: "pluckLead", label: "法式弹性拨弦 Pluck (PDM/Fred)" },
-    { id: "airyFlute", label: "空灵呼吸长笛 Airy Flute (Brian Eno)" },
-    { id: "acidLead",  label: "酸味共鸣主音 Acid Lead (Jaar/HVOB)" }
+    { id: "vibraphone",     label: "✦ 爵士颤音琴 Vibraphone (FKJ/顾忠山)" },
+    { id: "bell",           label: "✦ 玻璃钢片琴 Celesta (坂本/YMO)" },
+    { id: "mellotronFlute", label: "✦ Mellotron 磁带长笛 (Eno/Jaar)" },
+    { id: "nylonGuitar",    label: "✦ 古典尼龙吉他 Nylon (Bad Bunny/港乐)" },
+    { id: "marimba",        label: "✦ 温暖木琴 Marimba (Glass Animals/HVOB)" },
+    { id: "harp",           label: "✦ 梦幻竖琴 Harp (Brian Eno/Fred)" },
+    { id: "warmLead",       label: "✦ Rhodes 丝绒主音 (FKJ)" },
+    { id: "pluckLead",      label: "✦ 热带拇指琴 Kalimba (迷幻律动)" },
+    { id: "airyFlute",      label: "✦ 空灵呼吸长笛 Flute (真采样)" },
+    { id: "acidLead",       label: "酸味共鸣模拟主音 Acid Lead (合成)" }
   ];
 
   const ENERGY_MODES = [
