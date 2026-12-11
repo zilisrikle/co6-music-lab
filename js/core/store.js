@@ -7,6 +7,94 @@
 
   const STORAGE_SONGS_KEY = "sixeyes_custom_songs_v1";
   const STORAGE_SNAPS_KEY = "sixeyes_collage_snapshots_v1";
+  const STORAGE_SONGMAKER_KEY = "sixeyes_songmaker_v1";
+
+  const DEFAULT_MOTIF_STEPS = [0, null, 2, null, 4, null, 2, 4, 5, null, 4, null, 2, null, null, null];
+
+  const DEFAULT_ARRANGEMENT = [
+    {
+      id: "sec_intro",
+      type: "INTRO",
+      label: "前奏 INTRO",
+      bars: 2,
+      stems: { drums: false, bass: false, chords: true, arp: false, motif: true },
+      motifTransform: "sparse",
+      energy: "warm" // warm | build | peak | space
+    },
+    {
+      id: "sec_verse",
+      type: "VERSE",
+      label: "主歌 VERSE",
+      bars: 4,
+      stems: { drums: true, bass: true, chords: true, arp: false, motif: true },
+      motifTransform: "original",
+      energy: "warm"
+    },
+    {
+      id: "sec_pre",
+      type: "PRE",
+      label: "预副歌 BUILD",
+      bars: 2,
+      stems: { drums: true, bass: true, chords: true, arp: true, motif: true },
+      motifTransform: "seqUp",
+      energy: "build"
+    },
+    {
+      id: "sec_chorus",
+      type: "CHORUS",
+      label: "副歌 CHORUS",
+      bars: 4,
+      stems: { drums: true, bass: true, chords: true, arp: true, motif: true },
+      motifTransform: "octUp",
+      energy: "peak"
+    },
+    {
+      id: "sec_bridge",
+      type: "BRIDGE",
+      label: "桥段 BRIDGE",
+      bars: 2,
+      stems: { drums: false, bass: false, chords: true, arp: true, motif: true },
+      motifTransform: "invert",
+      energy: "space"
+    },
+    {
+      id: "sec_outro",
+      type: "OUTRO",
+      label: "尾奏 OUTRO",
+      bars: 2,
+      stems: { drums: false, bass: true, chords: true, arp: false, motif: true },
+      motifTransform: "retrograde",
+      energy: "warm"
+    }
+  ];
+
+  function loadSongMaker() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_SONGMAKER_KEY) || "null");
+      if (raw && Array.isArray(raw.motifSteps) && Array.isArray(raw.arrangement) && raw.arrangement.length) {
+        return raw;
+      }
+    } catch {}
+    return {
+      motifSteps: [...DEFAULT_MOTIF_STEPS],
+      motifStyle: "bell",
+      motifVol: 0.78,
+      motifOnInStudio: true,
+      arrangement: JSON.parse(JSON.stringify(DEFAULT_ARRANGEMENT))
+    };
+  }
+
+  function saveSongMaker() {
+    try {
+      localStorage.setItem(STORAGE_SONGMAKER_KEY, JSON.stringify({
+        motifSteps: state.motif.steps,
+        motifStyle: state.motif.style,
+        motifVol: state.motif.vol,
+        motifOnInStudio: state.motif.onInStudio,
+        arrangement: state.arrangement
+      }));
+    } catch {}
+  }
 
   function hydrateSong(raw) {
     const T = SIXEYES.Theory;
@@ -94,10 +182,33 @@
 
     // Playback runtime
     isPlaying: false,
+    playMode: "loop", // "loop" | "song"
     currentStep: 0,
     activeBar: -1,
-    snapshots: loadSnapshots()
+    songPlayhead: { sectionIdx: -1, barInSection: 0, stepInBar: 0, totalBars: 0, elapsedBars: 0 },
+    snapshots: loadSnapshots(),
+
+    // Motif & Full Song Arranger state
+    motif: {
+      steps: [...DEFAULT_MOTIF_STEPS],
+      style: "bell",
+      vol: 0.78,
+      onInStudio: true,
+      previewTransform: "original"
+    },
+    arrangement: JSON.parse(JSON.stringify(DEFAULT_ARRANGEMENT)),
+    selectedSectionIdx: 0
   };
+
+  // Hydrate persisted motif & arrangement
+  (function hydrateSongMaker() {
+    const saved = loadSongMaker();
+    state.motif.steps = saved.motifSteps;
+    state.motif.style = saved.motifStyle || "bell";
+    state.motif.vol = saved.motifVol !== undefined ? saved.motifVol : 0.78;
+    state.motif.onInStudio = saved.motifOnInStudio !== undefined ? saved.motifOnInStudio : true;
+    state.arrangement = saved.arrangement;
+  })();
 
   function rebuildSongsList() {
     const custom = loadCustomSongs().map((s) => ({ ...s, isCustom: true }));
@@ -285,10 +396,12 @@
   function exportLibraryJSON() {
     return JSON.stringify({
       app: "SIX_EYES_POLARISE_LAB",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       customSongs: loadCustomSongs(),
-      snapshots: state.snapshots
+      snapshots: state.snapshots,
+      motif: state.motif,
+      arrangement: state.arrangement
     }, null, 2);
   }
 
@@ -304,6 +417,13 @@
       state.snapshots = [...data.snapshots, ...state.snapshots].slice(0, 12);
       saveSnapshots(state.snapshots);
     }
+    if (data.motif && Array.isArray(data.motif.steps)) {
+      state.motif = { ...state.motif, ...data.motif };
+    }
+    if (Array.isArray(data.arrangement) && data.arrangement.length) {
+      state.arrangement = data.arrangement;
+    }
+    saveSongMaker();
     rebuildSongsList();
     emit("songsChanged");
   }
@@ -327,6 +447,7 @@
     saveCollageSnapshot,
     loadCollageSnapshot,
     deleteSnapshot,
+    saveSongMaker,
     exportLibraryJSON,
     importLibraryJSON
   };

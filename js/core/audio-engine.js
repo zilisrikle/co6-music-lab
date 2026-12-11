@@ -403,6 +403,148 @@
     osc.stop(time + dur + 0.02);
   }
 
+  // ---- Motif Lead Synthesizer (5 Expressive Melodic Lead Patches) ----
+  function playMotifLead(midi, time, style = "bell", volScale = 0.78) {
+    ensureContext();
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    const freq = midiToFreq(midi);
+    let dur = 0.34;
+    let atk = 0.014;
+
+    if (style === "bell") {
+      // Crystal Sakamoto / YMO glassy bell
+      osc.type = "sine";
+      osc2.type = "triangle";
+      osc.frequency.setValueAtTime(freq, time);
+      osc2.frequency.setValueAtTime(freq * 2, time);
+      filter.type = "highshelf";
+      filter.frequency.value = 2600;
+      filter.gain.value = 4;
+      dur = 0.46;
+    } else if (style === "warmLead") {
+      // Silky FKJ / analog synth lead
+      osc.type = "sawtooth";
+      osc2.type = "triangle";
+      osc.frequency.setValueAtTime(freq, time);
+      osc2.frequency.setValueAtTime(freq * 1.004, time);
+      filter.type = "lowpass";
+      filter.Q.value = 2.6;
+      filter.frequency.setValueAtTime(2200, time);
+      filter.frequency.exponentialRampToValueAtTime(680, time + 0.36);
+      dur = 0.4;
+      atk = 0.025;
+    } else if (style === "pluckLead") {
+      // Punchy French House / Fred again.. melodic pluck
+      osc.type = "triangle";
+      osc2.type = "square";
+      osc.frequency.setValueAtTime(freq, time);
+      osc2.frequency.setValueAtTime(freq * 1.002, time);
+      filter.type = "lowpass";
+      filter.Q.value = 3.2;
+      filter.frequency.setValueAtTime(3400, time);
+      filter.frequency.exponentialRampToValueAtTime(420, time + 0.24);
+      dur = 0.26;
+    } else if (style === "airyFlute") {
+      // Dreamy Brian Eno / Glass Animals breathy flute
+      osc.type = "sine";
+      osc2.type = "sine";
+      osc.frequency.setValueAtTime(freq, time);
+      osc2.frequency.setValueAtTime(freq * 0.998, time);
+      filter.type = "lowpass";
+      filter.frequency.value = 1800;
+      dur = 0.56;
+      atk = 0.06;
+    } else {
+      // acidLead (Nicolas Jaar / HVOB resonant lead)
+      osc.type = "sawtooth";
+      osc2.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, time);
+      osc2.frequency.setValueAtTime(freq * 0.997, time);
+      filter.type = "lowpass";
+      filter.Q.value = 8.5;
+      filter.frequency.setValueAtTime(2800, time);
+      filter.frequency.exponentialRampToValueAtTime(360, time + 0.28);
+      dur = 0.3;
+    }
+
+    const peak = 0.21 * volScale;
+    gain.gain.setValueAtTime(0.0008, time);
+    gain.gain.linearRampToValueAtTime(peak, time + atk);
+    gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+
+    osc.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterFilter);
+
+    osc.start(time);
+    osc2.start(time);
+    osc.stop(time + dur + 0.04);
+    osc2.stop(time + dur + 0.04);
+  }
+
+  /**
+   * Build an 8-note scale palette (degrees 0..7) starting from rootPc around octave 4
+   */
+  function getMotifScalePalette(rootPc, modeId) {
+    const T = SIXEYES.Theory;
+    const mode = T.MODES[modeId] || T.MODES.ionian;
+    let base = 60 + rootPc; // C4..B4
+    if (base > 67) base -= 12; // keep melody comfortable around F3..G5
+    const notes = mode.intervals.map((iv) => base + iv);
+    notes.push(base + 12); // degree 7 = octave root
+    return notes;
+  }
+
+  /**
+   * Transform a 16-step motif array (values 0..7 or null) using classical/electronic motif development!
+   */
+  function transformMotifSteps(steps, transform = "original") {
+    const base = steps || [];
+    if (transform === "off") return new Array(16).fill(null);
+    if (transform === "original") return [...base];
+    if (transform === "seqUp") {
+      return base.map((deg) => (deg === null ? null : Math.min(7, deg + 2)));
+    }
+    if (transform === "seqDown") {
+      return base.map((deg) => (deg === null ? null : Math.max(0, deg - 1)));
+    }
+    if (transform === "invert") {
+      return base.map((deg) => (deg === null ? null : 7 - deg));
+    }
+    if (transform === "retrograde") {
+      return [...base].reverse();
+    }
+    if (transform === "sparse") {
+      return base.map((deg, idx) => (idx % 4 === 0 || idx === 6 || idx === 10 ? deg : null));
+    }
+    if (transform === "octUp") {
+      // handled at pitch level (+12 semitones)
+      return [...base];
+    }
+    return [...base];
+  }
+
+  function auditionMotif(steps, transform = "original", style = "bell") {
+    ensureContext();
+    const st = SIXEYES.Store.state;
+    const palette = getMotifScalePalette(st.rootPc, st.modeId);
+    const transformed = transformMotifSteps(steps, transform);
+    const sixteenthSec = 60 / st.bpm / 4;
+    const octShift = transform === "octUp" ? 12 : 0;
+    const startTime = ctx.currentTime + 0.04;
+
+    transformed.forEach((deg, i) => {
+      if (deg !== null && palette[deg] !== undefined) {
+        playMotifLead(palette[deg] + octShift, startTime + i * sixteenthSec, style, st.motif.vol);
+      }
+    });
+  }
+
   function triggerSingleNote(midi) {
     ensureContext();
     playChord([midi], ctx.currentTime, SIXEYES.Store.state.stems.chords.style || "ep", 0.95);
@@ -416,20 +558,66 @@
     });
   }
 
-  // ---- Sequencer Engine ----
-  function isStemAudible(name) {
+  // ---- Sequencer Engine (Supports both 4-bar Loop & Full Song Arranger!) ----
+  function isStemAudible(name, sectionOverride = null) {
+    if (sectionOverride) {
+      return !!sectionOverride[name];
+    }
     const stems = SIXEYES.Store.state.stems;
     const anySolo = Object.values(stems).some((s) => s.solo);
     if (anySolo) return stems[name].solo;
     return stems[name].on;
   }
 
+  function getSongSectionAtBar(arrangement, globalBar) {
+    let cursor = 0;
+    for (let i = 0; i < arrangement.length; i++) {
+      const len = arrangement[i].bars || 2;
+      if (globalBar < cursor + len) {
+        return { section: arrangement[i], sectionIdx: i, barInSection: globalBar - cursor };
+      }
+      cursor += len;
+    }
+    return null;
+  }
+
   function runStep() {
     const st = SIXEYES.Store.state;
     if (!st.chords.length) return;
 
-    const bar = Math.floor(st.currentStep / 16) % st.chords.length;
+    const isSongMode = st.playMode === "song" && st.arrangement && st.arrangement.length > 0;
+    let section = null;
+    let sectionIdx = -1;
+    let barInSection = 0;
+    let totalSongBars = 0;
+    let globalBar = Math.floor(st.currentStep / 16);
     const stepInBar = st.currentStep % 16;
+
+    if (isSongMode) {
+      totalSongBars = st.arrangement.reduce((sum, s) => sum + (s.bars || 2), 0);
+      const loc = getSongSectionAtBar(st.arrangement, globalBar);
+      if (!loc) {
+        // Reached end of full song! Stop cleanly & finalize recording if active
+        stop();
+        if (isRecording) {
+          toggleRecording();
+        }
+        if (SIXEYES.UI) SIXEYES.UI.toast("✦ 整首歌曲播放完成！");
+        return;
+      }
+      section = loc.section;
+      sectionIdx = loc.sectionIdx;
+      barInSection = loc.barInSection;
+      st.songPlayhead = {
+        sectionIdx,
+        barInSection,
+        stepInBar,
+        totalBars: totalSongBars,
+        elapsedBars: globalBar
+      };
+    }
+
+    const bar = globalBar % st.chords.length;
     const chord = st.chords[bar];
     st.activeBar = bar;
 
@@ -438,8 +626,29 @@
     const swingOffset = stepInBar % 2 === 1 ? sixteenthSec * st.swing * 0.45 : 0;
     const now = ctx.currentTime + swingOffset;
 
-    // 1. Drums (driven by editable 16-step matrix!)
-    if (isStemAudible("drums") && st.drumPattern) {
+    // Apply per-section Energy / Filter Automation in Full Song Mode
+    if (isSongMode && section && masterFilter && delayWetGain) {
+      const progressInSection = (barInSection * 16 + stepInBar) / ((section.bars || 2) * 16);
+      if (section.energy === "warm") {
+        masterFilter.frequency.setTargetAtTime(1600, now, 0.08);
+        delayWetGain.gain.setTargetAtTime(Math.max(st.delayWet, 0.24), now, 0.08);
+      } else if (section.energy === "build") {
+        const sweepFreq = 950 + progressInSection * 6200;
+        masterFilter.frequency.setTargetAtTime(sweepFreq, now, 0.06);
+        delayWetGain.gain.setTargetAtTime(0.32, now, 0.08);
+      } else if (section.energy === "peak") {
+        masterFilter.frequency.setTargetAtTime(7600, now, 0.06);
+        delayWetGain.gain.setTargetAtTime(st.delayWet, now, 0.08);
+      } else if (section.energy === "space") {
+        masterFilter.frequency.setTargetAtTime(2200, now, 0.08);
+        delayWetGain.gain.setTargetAtTime(0.48, now, 0.08);
+      }
+    }
+
+    const sectionStems = isSongMode && section ? section.stems : null;
+
+    // 1. Drums
+    if (isStemAudible("drums", sectionStems) && st.drumPattern) {
       const v = st.stems.drums.vol;
       if (st.drumPattern.kick[stepInBar]) playKick(now, 0.85 * v);
       if (st.drumPattern.clap[stepInBar]) playClap(now, 0.42 * v);
@@ -448,7 +657,7 @@
     }
 
     // 2. Bass
-    if (isStemAudible("bass")) {
+    if (isStemAudible("bass", sectionStems)) {
       const bStyle = st.stems.bass.style;
       const v = st.stems.bass.vol * 0.5;
       if (bStyle === "octave") {
@@ -467,13 +676,12 @@
           playBass(note, now, bStyle, 0.15, v);
         }
       } else {
-        // warmSub
         if (stepInBar === 0 || stepInBar === 10) playBass(chord.bass, now, bStyle, 0.52, v);
       }
     }
 
     // 3. Chords
-    if (isStemAudible("chords")) {
+    if (isStemAudible("chords", sectionStems)) {
       const cStyle = st.stems.chords.style;
       const v = st.stems.chords.vol;
       if (cStyle === "pad") {
@@ -487,13 +695,12 @@
       } else if (cStyle === "lofiKeys") {
         if (stepInBar === 0 || stepInBar === 10) playChord(chord.midi, now, cStyle, v);
       } else {
-        // ep
         if ([0, 6, 10, 14].includes(stepInBar)) playChord(chord.midi, now, cStyle, v);
       }
     }
 
     // 4. Arp
-    if (isStemAudible("arp")) {
+    if (isStemAudible("arp", sectionStems)) {
       const aStyle = st.stems.arp.style;
       const v = st.stems.arp.vol;
       const arpNote = chord.midi[stepInBar % chord.midi.length];
@@ -508,16 +715,46 @@
       }
     }
 
-    stepCallbacks.forEach((cb) => cb({ bar, stepInBar, chord }));
-    st.currentStep = (st.currentStep + 1) % (st.chords.length * 16);
+    // 5. Motif Lead Track!
+    let motifPlayedMidi = null;
+    const playMotifNow = isSongMode
+      ? (section && section.stems.motif && section.motifTransform !== "off")
+      : (st.motif && st.motif.onInStudio);
+
+    if (playMotifNow && st.motif && Array.isArray(st.motif.steps)) {
+      const transform = isSongMode ? section.motifTransform : (st.motif.previewTransform || "original");
+      const activeSteps = transformMotifSteps(st.motif.steps, transform);
+      const deg = activeSteps[stepInBar];
+      if (deg !== null && deg !== undefined) {
+        const palette = getMotifScalePalette(st.rootPc, st.modeId);
+        const octShift = transform === "octUp" ? 12 : 0;
+        const mMidi = palette[deg] + octShift;
+        playMotifLead(mMidi, now, st.motif.style || "bell", st.motif.vol || 0.78);
+        motifPlayedMidi = mMidi;
+      }
+    }
+
+    stepCallbacks.forEach((cb) =>
+      cb({ bar, stepInBar, chord, isSongMode, sectionIdx, barInSection, totalSongBars, globalBar, motifPlayedMidi })
+    );
+
+    if (isSongMode) {
+      st.currentStep += 1;
+    } else {
+      st.currentStep = (st.currentStep + 1) % (st.chords.length * 16);
+    }
   }
 
-  function start() {
+  function start(mode = "loop") {
     ensureContext();
-    updateFxParams();
     const st = SIXEYES.Store.state;
+    st.playMode = mode;
+    updateFxParams();
     st.isPlaying = true;
     st.currentStep = 0;
+    if (mode === "song") {
+      st.songPlayhead = { sectionIdx: 0, barInSection: 0, stepInBar: 0, totalBars: st.arrangement.reduce((a, b) => a + (b.bars || 2), 0), elapsedBars: 0 };
+    }
     document.body.classList.add("is-playing");
     restartTimer();
     SIXEYES.Store.emit("playStateChanged");
@@ -529,13 +766,21 @@
     const st = SIXEYES.Store.state;
     st.isPlaying = false;
     st.activeBar = -1;
+    st.songPlayhead.sectionIdx = -1;
+    updateFxParams();
     document.body.classList.remove("is-playing");
     SIXEYES.Store.emit("playStateChanged");
   }
 
   function togglePlay() {
     if (SIXEYES.Store.state.isPlaying) stop();
-    else start();
+    else start("loop");
+  }
+
+  function toggleFullSongPlay() {
+    const st = SIXEYES.Store.state;
+    if (st.isPlaying && st.playMode === "song") stop();
+    else start("song");
   }
 
   function restartTimer() {
@@ -708,11 +953,16 @@
     ensureContext,
     updateFxParams,
     togglePlay,
+    toggleFullSongPlay,
     start,
     stop,
     restartTimer,
     onStep,
     playChord,
+    playMotifLead,
+    getMotifScalePalette,
+    transformMotifSteps,
+    auditionMotif,
     triggerSingleNote,
     playScalePreview,
     toggleRecording,

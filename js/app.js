@@ -26,9 +26,10 @@
     document.querySelectorAll(".rail-nav-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === tabId);
     });
-    // Ensure Circle of Fifths & X-Ray are fresh when switching tabs
+    // Ensure Circle of Fifths, X-Ray & Song Studio are fresh when switching tabs
     SIXEYES.CircleOfFifths.renderAll();
     SIXEYES.SequencerUI.renderAll();
+    if (SIXEYES.SongStudio) SIXEYES.SongStudio.renderAll();
   }
 
   function syncTransportUI() {
@@ -168,6 +169,7 @@
     SIXEYES.Piano.init();
     SIXEYES.SongIngest.init();
     SIXEYES.EarGym.init();
+    if (SIXEYES.SongStudio) SIXEYES.SongStudio.init();
     SIXEYES.Visualizer.init();
 
     // Subscribe to Store changes
@@ -176,15 +178,20 @@
       SIXEYES.SequencerUI.renderAll();
       SIXEYES.Piano.render();
       SIXEYES.CircleOfFifths.renderAll();
+      if (SIXEYES.SongStudio) SIXEYES.SongStudio.renderAll();
       if (!state.isPlaying) {
         SIXEYES.Piano.highlightNotes([]);
       }
     });
 
     // Subscribe to real-time sequencer step ticks
-    SIXEYES.Audio.onStep(({ bar, stepInBar, chord }) => {
-      SIXEYES.SequencerUI.updatePlayheadStep(bar, stepInBar);
-      SIXEYES.Piano.highlightNotes(chord.midi);
+    SIXEYES.Audio.onStep((payload) => {
+      SIXEYES.SequencerUI.updatePlayheadStep(payload.bar, payload.stepInBar);
+      const notes = payload.motifPlayedMidi
+        ? [...payload.chord.midi, payload.motifPlayedMidi]
+        : payload.chord.midi;
+      SIXEYES.Piano.highlightNotes(notes);
+      if (SIXEYES.SongStudio) SIXEYES.SongStudio.updatePlayhead(payload);
     });
 
     // Initial full paint
@@ -192,6 +199,7 @@
     SIXEYES.SequencerUI.renderAll();
     SIXEYES.Piano.render();
     SIXEYES.CircleOfFifths.renderAll();
+    if (SIXEYES.SongStudio) SIXEYES.SongStudio.renderAll();
   }
 
   SIXEYES.App = { switchTab };

@@ -349,6 +349,92 @@
             <div class="recipe-grid" id="recipeGrid"></div>
           </div>
         </section>
+
+        <!-- ================================================================
+             VIEW 05: FULL SONG STUDIO & MOTIF LAB (整首歌制作 + 音乐动机)
+             ================================================================ -->
+        <section class="view-section" id="view-songmaker">
+          <!-- Full Song Master Bar -->
+          <div class="panel-card frosted">
+            <div class="tape-strip"></div>
+            <div class="song-hero-bar">
+              <div>
+                <span class="tag-label cobalt" style="margin-bottom:6px;">FULL SONG STUDIO // 从「动机种子」到完整歌曲编排</span>
+                <div style="font-size:13px; color:var(--ink-secondary); margin-top:4px;">
+                  先在下方画出一个 1 小节的<b>音乐动机（Motif）</b>，再通过<b>模进、倒影、逆行、高八度</b>把动机铺展成一首拥有起承转合的完整作品！
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button class="btn btn-play" id="playFullSongBtn">▶ 播放整首歌</button>
+                <button class="btn btn-sm btn-danger btn-pill" id="recordFullSongBtn">● 录制整首歌并导出</button>
+              </div>
+            </div>
+
+            <div class="song-progress-wrap">
+              <div class="song-progress-track">
+                <div class="song-progress-fill" id="songProgressFill"></div>
+              </div>
+              <div class="song-progress-meta">
+                <span id="songProgressText">准备就绪 — 点击「▶ 播放整首歌」从前奏一路听到尾奏</span>
+                <span id="songTotalMeta">总计 6 段落 · 16 小节</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Part A: Motif Lab (16-Step Scale-Locked Melodic Piano Roll) -->
+          <div class="panel-card">
+            <div class="section-header">
+              <span class="tag-label">01 // MOTIF LAB — 音乐动机工坊（防跑调 16 步旋律卷帘）</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <button class="btn btn-sm btn-cobalt btn-pill" id="auditionMotifBtn">▶ 单独试听动机</button>
+                <button class="btn btn-sm btn-pill" id="motifSyncStudioBtn">✦ 叠加到拼贴台: ON</button>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span style="font-family:var(--font-mono); font-size:10.5px; font-weight:700; color:var(--ink-muted);">灵感种子：</span>
+                <button class="btn btn-sm btn-pill" type="button" data-motif-preset="sakamoto">坂本五声</button>
+                <button class="btn btn-sm btn-pill" type="button" data-motif-preset="fkj">FKJ 丝滑</button>
+                <button class="btn btn-sm btn-pill" type="button" data-motif-preset="club">舞池切分</button>
+                <button class="btn btn-sm btn-pill" type="button" data-motif-preset="eno">Eno 留白</button>
+                <button class="btn btn-sm btn-pill" type="button" data-motif-preset="random">🎲 随机动机</button>
+                <button class="btn btn-sm btn-pill btn-ghost" type="button" data-motif-preset="clear">清空</button>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:8px; min-width:220px;">
+                <span style="font-family:var(--font-mono); font-size:10.5px; font-weight:700; color:var(--ink-secondary); white-space:nowrap;">主音音色</span>
+                <select class="stem-select" id="motifStyleSelect"></select>
+              </div>
+            </div>
+
+            <div class="motif-roll-wrap" id="motifPianoRoll"></div>
+
+            <div style="margin-top:12px;">
+              <div style="font-family:var(--font-mono); font-size:10.5px; font-weight:700; color:var(--ink-secondary); margin-bottom:7px;">
+                乐理动机发展手法试听（点击试听并用薰衣草虚线框预览变形轨迹）：
+              </div>
+              <div id="motifTransformBar" style="display:flex; flex-wrap:wrap; gap:7px;"></div>
+            </div>
+          </div>
+
+          <!-- Part B: Full Song Arrangement Timeline -->
+          <div class="panel-card frosted">
+            <div class="section-header">
+              <span class="tag-label cobalt">02 // FULL SONG ARRANGER — 整首歌段落时间轴（点击任意段落自定义编曲）</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-pill" type="button" data-arr-tpl="standard">流行/电子完整结构</button>
+                <button class="btn btn-sm btn-pill" type="button" data-arr-tpl="ambient">Ambient 渐进氛围</button>
+                <button class="btn btn-sm btn-pill" type="button" data-arr-tpl="club">Club 舞池拉升</button>
+                <button class="btn btn-sm btn-cobalt btn-pill" type="button" id="addSectionBtn">+ 添加段落</button>
+              </div>
+            </div>
+
+            <div class="arrangement-timeline" id="arrangementTimeline"></div>
+
+            <div class="xray-box" id="sectionInspector" style="margin-top:14px;"></div>
+          </div>
+        </section>
       </main>
 
       <!-- Persistent Bottom Two-Octave Luminous Piano -->
@@ -391,6 +477,9 @@
           </button>
           <button class="rail-nav-btn" data-tab="arcade">
             <span>04 趣味游乐场</span><span class="nav-dot"></span>
+          </button>
+          <button class="rail-nav-btn" data-tab="songmaker">
+            <span>05 整曲 · 动机</span><span class="nav-dot"></span>
           </button>
         </nav>
 
@@ -481,6 +570,7 @@
   <script src="js/modules/sequencer-ui.js"></script>
   <script src="js/modules/song-ingest.js"></script>
   <script src="js/modules/ear-gym.js"></script>
+  <script src="js/modules/song-studio.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
